@@ -7,7 +7,6 @@ function DashboardLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-[#F7F7F7]">
-
       {/* Sidebar */}
       <Sidebar
         isOpen={sidebarOpen}
@@ -16,7 +15,6 @@ function DashboardLayout({ children }) {
 
       {/* Main Area */}
       <div className="lg:pl-64">
-
         {/* Topbar */}
         <Topbar
           onMenuClick={() => setSidebarOpen(true)}
@@ -26,9 +24,7 @@ function DashboardLayout({ children }) {
         <main className="p-4 sm:p-6">
           {children}
         </main>
-
       </div>
-
     </div>
   );
 }

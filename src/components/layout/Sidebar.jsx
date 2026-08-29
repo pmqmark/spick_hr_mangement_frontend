@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -7,6 +8,7 @@ import {
   MapPinned,
   ChevronDown,
   X,
+  MapPin,
 } from "lucide-react";
 
 import logo from "../../assets/logo.jpeg";
@@ -67,9 +69,7 @@ function Sidebar({ isOpen, onClose }) {
             Main Menu
           </p>
 
-          {/* =========================
-              DASHBOARD
-          ========================= */}
+          {/* Dashboard */}
           <NavLink
             to="/dashboard"
             onClick={onClose}
@@ -89,9 +89,7 @@ function Sidebar({ isOpen, onClose }) {
             <span>Dashboard</span>
           </NavLink>
 
-          {/* =========================
-              ATTENDANCE PARENT
-          ========================= */}
+          {/* Attendance Parent */}
           <button
             type="button"
             onClick={() => setAttendanceOpen(!attendanceOpen)}
@@ -125,14 +123,14 @@ function Sidebar({ isOpen, onClose }) {
               overflow-hidden transition-all duration-200
               ${
                 attendanceOpen
-                  ? "max-h-32 opacity-100"
+                  ? "max-h-40 opacity-100"
                   : "max-h-0 opacity-0"
               }
             `}
           >
             <div className="ml-5 border-l border-gray-200 pl-3">
 
-              {/* Attendance */}
+              {/* Attendance Overview */}
               <NavLink
                 to="/attendance"
                 onClick={onClose}
@@ -149,7 +147,7 @@ function Sidebar({ isOpen, onClose }) {
                 }
               >
                 <CalendarCheck size={16} />
-                <span>Attendance</span>
+                <span>Overview</span>
               </NavLink>
 
               {/* Regularization */}
@@ -158,7 +156,7 @@ function Sidebar({ isOpen, onClose }) {
                 onClick={onClose}
                 className={({ isActive }) =>
                   `
-                  flex items-center gap-2 rounded-lg
+                  mb-1 flex items-center gap-2 rounded-lg
                   px-3 py-2.5 text-sm transition
                   ${
                     isActive
@@ -172,12 +170,30 @@ function Sidebar({ isOpen, onClose }) {
                 <span>Regularization</span>
               </NavLink>
 
+              {/* Geo-Fencing */}
+              <NavLink
+                to="/attendance/geofence"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                  flex items-center gap-2 rounded-lg
+                  px-3 py-2.5 text-sm transition
+                  ${
+                    isActive
+                      ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                      : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                  }
+                  `
+                }
+              >
+                <MapPin size={16} />
+                <span>Geo-Fencing</span>
+              </NavLink>
+
             </div>
           </div>
 
-          {/* =========================
-              BRANCHES & VENUES
-          ========================= */}
+          {/* Branches & Venues */}
           <NavLink
             to="/branches"
             onClick={onClose}
@@ -215,3 +231,4 @@ function Sidebar({ isOpen, onClose }) {
 }
 
 export default Sidebar;
+
