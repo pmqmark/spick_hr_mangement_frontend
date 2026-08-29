@@ -11,6 +11,12 @@ import AddBranch from "./pages/branch-venue/AddBranch";
 import BranchDetails from "./pages/branch-venue/BranchDetails";
 import EditBranch from "./pages/branch-venue/EditBranch";
 
+import Events from "./pages/branch-venue/Events";
+import AddEvent from "./pages/branch-venue/AddEvent";
+import EventDetails from "./pages/branch-venue/EventDetails";
+import EditEvent from "./pages/branch-venue/EditEvent";
+
+
 // Attendance Management
 import AttendanceRegularization from "./pages/AttendanceRegularization";
 import GeoFence from "./pages/GeoFence";
@@ -29,6 +35,12 @@ function App() {
           <Route path="/branches/add" element={<AddBranch />} />
           <Route path="/branches/:id" element={<BranchDetails />} />
           <Route path="/branches/:id/edit" element={<EditBranch />} />
+
+          <Route path="/events" element={<Events />} />
+          <Route path="/events/add" element={<AddEvent />} />
+          <Route path="/events/:id" element={<EventDetails />} />
+          <Route path="/events/:id/edit" element={<EditEvent />} />
+          
 
           {/* Attendance Management */}
           <Route

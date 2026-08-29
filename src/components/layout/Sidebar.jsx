@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -9,6 +8,7 @@ import {
   ChevronDown,
   X,
   MapPin,
+  CalendarDays,
 } from "lucide-react";
 
 import logo from "../../assets/logo.jpeg";
@@ -16,16 +16,33 @@ import logo from "../../assets/logo.jpeg";
 function Sidebar({ isOpen, onClose }) {
   const location = useLocation();
 
-  // Keep Attendance open when one of its pages is active
+  // =========================
+  // ATTENDANCE
+  // =========================
+
   const attendanceActive =
     location.pathname.startsWith("/attendance");
 
   const [attendanceOpen, setAttendanceOpen] =
     useState(attendanceActive);
 
+  // =========================
+  // BRANCH & VENUE MANAGEMENT
+  // =========================
+
+  const branchVenueActive =
+    location.pathname.startsWith("/branches") ||
+    location.pathname.startsWith("/events");
+
+  const [branchVenueOpen, setBranchVenueOpen] =
+    useState(branchVenueActive);
+
   return (
     <>
-      {/* Mobile Overlay */}
+      {/* =========================
+          MOBILE OVERLAY
+      ========================= */}
+
       {isOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
@@ -44,8 +61,13 @@ function Sidebar({ isOpen, onClose }) {
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-        {/* Logo */}
+
+        {/* =========================
+            LOGO
+        ========================= */}
+
         <div className="flex h-20 items-center justify-between border-b border-gray-200 px-5">
+
           <img
             src={logo}
             alt="4U Solutions"
@@ -53,23 +75,34 @@ function Sidebar({ isOpen, onClose }) {
           />
 
           {/* Mobile Close */}
+
           <button
             onClick={onClose}
             className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-[#C51F32] lg:hidden"
           >
             <X size={20} />
           </button>
+
         </div>
 
-        {/* Navigation */}
+
+        {/* =========================
+            NAVIGATION
+        ========================= */}
+
         <nav className="flex-1 overflow-y-auto px-4 py-5">
 
           {/* Section Title */}
+
           <p className="mb-4 px-4 text-xs font-medium uppercase tracking-wide text-gray-500">
             Main Menu
           </p>
 
-          {/* Dashboard */}
+
+          {/* =========================
+              DASHBOARD
+          ========================= */}
+
           <NavLink
             to="/dashboard"
             onClick={onClose}
@@ -89,7 +122,11 @@ function Sidebar({ isOpen, onClose }) {
             <span>Dashboard</span>
           </NavLink>
 
-          {/* Attendance Parent */}
+
+          {/* =========================
+              ATTENDANCE
+          ========================= */}
+
           <button
             type="button"
             onClick={() => setAttendanceOpen(!attendanceOpen)}
@@ -104,9 +141,13 @@ function Sidebar({ isOpen, onClose }) {
               }
             `}
           >
+
             <div className="flex items-center gap-3">
+
               <CalendarCheck size={19} />
+
               <span>Attendance</span>
+
             </div>
 
             <ChevronDown
@@ -115,9 +156,14 @@ function Sidebar({ isOpen, onClose }) {
                 attendanceOpen ? "rotate-180" : ""
               }`}
             />
+
           </button>
 
-          {/* Attendance Sub Menu */}
+
+          {/* =========================
+              ATTENDANCE SUB MENU
+          ========================= */}
+
           <div
             className={`
               overflow-hidden transition-all duration-200
@@ -128,9 +174,11 @@ function Sidebar({ isOpen, onClose }) {
               }
             `}
           >
+
             <div className="ml-5 border-l border-gray-200 pl-3">
 
               {/* Attendance Overview */}
+
               <NavLink
                 to="/attendance"
                 onClick={onClose}
@@ -150,7 +198,9 @@ function Sidebar({ isOpen, onClose }) {
                 <span>Overview</span>
               </NavLink>
 
+
               {/* Regularization */}
+
               <NavLink
                 to="/attendance/regularization"
                 onClick={onClose}
@@ -170,7 +220,9 @@ function Sidebar({ isOpen, onClose }) {
                 <span>Regularization</span>
               </NavLink>
 
+
               {/* Geo-Fencing */}
+
               <NavLink
                 to="/attendance/geofence"
                 onClick={onClose}
@@ -191,32 +243,132 @@ function Sidebar({ isOpen, onClose }) {
               </NavLink>
 
             </div>
+
           </div>
 
-          {/* Branches & Venues */}
-          <NavLink
-            to="/branches"
-            onClick={onClose}
-            className={({ isActive }) =>
-              `
-              mt-2 flex items-center gap-3 rounded-lg px-4 py-3
-              text-sm font-medium transition
+
+          {/* =========================
+              BRANCH & VENUE MANAGEMENT
+          ========================= */}
+
+          <button
+            type="button"
+            onClick={() =>
+              setBranchVenueOpen(!branchVenueOpen)
+            }
+            className={`
+              mt-2 mb-1 flex w-full items-center justify-between
+              rounded-lg px-4 py-3 text-sm font-medium
+              transition
               ${
-                isActive
+                branchVenueActive
                   ? "bg-[#C51F32] text-white shadow-sm"
                   : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
               }
-              `
-            }
+            `}
           >
-            <MapPinned size={19} />
-            <span>Branches & Venues</span>
-          </NavLink>
+
+            <div className="flex items-center gap-3">
+
+              <MapPinned size={19} />
+
+              <span>Branch & Venue Management</span>
+
+            </div>
+
+            <ChevronDown
+              size={17}
+              className={`transition-transform duration-200 ${
+                branchVenueOpen ? "rotate-180" : ""
+              }`}
+            />
+
+          </button>
+
+
+          {/* =========================
+              BRANCH & VENUE SUB MENU
+          ========================= */}
+
+          <div
+            className={`
+              overflow-hidden transition-all duration-200
+              ${
+                branchVenueOpen
+                  ? "max-h-40 opacity-100"
+                  : "max-h-0 opacity-0"
+              }
+            `}
+          >
+
+            <div className="ml-5 border-l border-gray-200 pl-3">
+
+              {/* =========================
+                  BRANCHES
+              ========================= */}
+
+              <NavLink
+                to="/branches"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                  mb-1 flex items-center gap-2 rounded-lg
+                  px-3 py-2.5 text-sm transition
+                  ${
+                    isActive
+                      ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                      : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                  }
+                  `
+                }
+              >
+
+                <MapPin size={16} />
+
+                <span>Branches</span>
+
+              </NavLink>
+
+
+              {/* =========================
+                  EVENTS
+              ========================= */}
+
+              <NavLink
+                to="/events"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                  flex items-center gap-2 rounded-lg
+                  px-3 py-2.5 text-sm transition
+                  ${
+                    isActive
+                      ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                      : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                  }
+                  `
+                }
+              >
+
+                <CalendarDays size={16} />
+
+                <span>Events</span>
+
+              </NavLink>
+
+            </div>
+
+          </div>
 
         </nav>
 
-        {/* Bottom */}
+
+        {/* =========================
+            BOTTOM
+        ========================= */}
+
         <div className="border-t border-gray-200 p-4">
+
           <p className="text-xs font-medium text-[#C51F32]">
             4U Solutions
           </p>
@@ -224,7 +376,9 @@ function Sidebar({ isOpen, onClose }) {
           <p className="mt-1 text-xs text-gray-500">
             HR Management System
           </p>
+
         </div>
+
       </aside>
     </>
   );
