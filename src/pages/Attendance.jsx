@@ -1,22 +1,50 @@
-import React from 'react'
-import DashboardLayout from '../components/layout/DashboardLayout'
+import React, { useState } from "react";
+import DashboardLayout from "../components/layout/DashboardLayout";
+import PageHeader from "../components/layout/PageHeader";
+import AttendanceStats from "../components/Attendance/AttendanceStats";
+import AttendanceFilters from "../components/Attendance/AttendanceFilters";
+import AttendanceTable from "../components/Attendance/AttendanceTable";
+import ManualAttendance from "../components/Attendance/ManualAttendance";
 
 function Attendance() {
+  const [manualAttendanceOpen, setManualAttendanceOpen] = useState(false);
+
   return (
-   <DashboardLayout>
+    <DashboardLayout>
+      <PageHeader
+        title="Attendance"
+        description="Monitor and manage employee attendance"
+      />
 
-      <div>
-        <h1 className="text-2xl font-bold text-[#111111]">
-          Attendance
-        </h1>
+      <div className="space-y-6">
 
-        <p className="mt-1 text-sm text-[#777777]">
-          Overview of your Attendance management system
-        </p>
+        {/* Manual Attendance Button */}
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setManualAttendanceOpen(true)}
+            className="rounded-lg bg-[#C51F32] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#A91829]"
+          >
+            + Manual Attendance
+          </button>
+        </div>
+
+        <AttendanceStats />
+
+        <AttendanceFilters />
+
+        <AttendanceTable />
+
       </div>
 
+      {/* Manual Attendance Modal */}
+      <ManualAttendance
+        isOpen={manualAttendanceOpen}
+        onClose={() => setManualAttendanceOpen(false)}
+      />
+
     </DashboardLayout>
-  )
+  );
 }
 
-export default Attendance
+export default Attendance;
