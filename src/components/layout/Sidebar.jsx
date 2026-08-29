@@ -1,33 +1,32 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
+import React, { useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   CalendarCheck,
+  ClipboardCheck,
+  MapPinned,
+  ChevronDown,
   X,
 } from "lucide-react";
 
 import logo from "../../assets/logo.jpeg";
 
-const menuItems = [
-  {
-    label: "Dashboard",
-    path: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Attendance",
-    path: "/attendance",
-    icon: CalendarCheck,
-  },
-];
-
 function Sidebar({ isOpen, onClose }) {
+  const location = useLocation();
+
+  // Keep Attendance open when one of its pages is active
+  const attendanceActive =
+    location.pathname.startsWith("/attendance");
+
+  const [attendanceOpen, setAttendanceOpen] =
+    useState(attendanceActive);
+
   return (
     <>
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           onClick={onClose}
         />
       )}
@@ -36,14 +35,15 @@ function Sidebar({ isOpen, onClose }) {
         className={`
           fixed left-0 top-0 z-50
           flex h-screen w-64 flex-col
-          bg-[#111111] text-white
+          bg-white text-[#111111]
+          border-r border-gray-200
           transition-transform duration-300
           lg:translate-x-0
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >
         {/* Logo */}
-        <div className="flex h-20 items-center justify-between border-b border-[#2A2A2A] bg-white px-5">
+        <div className="flex h-20 items-center justify-between border-b border-gray-200 px-5">
           <img
             src={logo}
             alt="4U Solutions"
@@ -53,56 +53,159 @@ function Sidebar({ isOpen, onClose }) {
           {/* Mobile Close */}
           <button
             onClick={onClose}
-            className="rounded-lg p-2 text-[#555] transition hover:bg-[#F3F3F3] hover:text-[#C51F32] lg:hidden"
+            className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-[#C51F32] lg:hidden"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
+        <nav className="flex-1 overflow-y-auto px-4 py-5">
 
           {/* Section Title */}
-          <p className="mb-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-[#777]">
+          <p className="mb-4 px-4 text-xs font-medium uppercase tracking-wide text-gray-500">
             Main Menu
           </p>
 
-          {menuItems.map((item) => {
-            const Icon = item.icon;
+          {/* =========================
+              DASHBOARD
+          ========================= */}
+          <NavLink
+            to="/dashboard"
+            onClick={onClose}
+            className={({ isActive }) =>
+              `
+              mb-2 flex items-center gap-3 rounded-lg px-4 py-3
+              text-sm font-medium transition
+              ${
+                isActive
+                  ? "bg-[#C51F32] text-white shadow-sm"
+                  : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+              }
+              `
+            }
+          >
+            <LayoutDashboard size={19} />
+            <span>Dashboard</span>
+          </NavLink>
 
-            return (
+          {/* =========================
+              ATTENDANCE PARENT
+          ========================= */}
+          <button
+            type="button"
+            onClick={() => setAttendanceOpen(!attendanceOpen)}
+            className={`
+              mb-1 flex w-full items-center justify-between
+              rounded-lg px-4 py-3 text-sm font-medium
+              transition
+              ${
+                attendanceActive
+                  ? "bg-[#C51F32] text-white shadow-sm"
+                  : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+              }
+            `}
+          >
+            <div className="flex items-center gap-3">
+              <CalendarCheck size={19} />
+              <span>Attendance</span>
+            </div>
+
+            <ChevronDown
+              size={17}
+              className={`transition-transform duration-200 ${
+                attendanceOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {/* Attendance Sub Menu */}
+          <div
+            className={`
+              overflow-hidden transition-all duration-200
+              ${
+                attendanceOpen
+                  ? "max-h-32 opacity-100"
+                  : "max-h-0 opacity-0"
+              }
+            `}
+          >
+            <div className="ml-5 border-l border-gray-200 pl-3">
+
+              {/* Attendance */}
               <NavLink
-                key={item.path}
-                to={item.path}
+                to="/attendance"
                 onClick={onClose}
                 className={({ isActive }) =>
                   `
-                  flex items-center gap-3 rounded-lg
-                  px-4 py-3
-                  text-sm font-medium
-                  transition-all duration-200
+                  mb-1 flex items-center gap-2 rounded-lg
+                  px-3 py-2.5 text-sm transition
                   ${
                     isActive
-                      ? "bg-[#C51F32] text-white shadow-md"
-                      : "text-[#B8B8B8] hover:bg-[#242424] hover:text-white"
+                      ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                      : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
                   }
                   `
                 }
               >
-                <Icon size={19} strokeWidth={2} />
-                <span>{item.label}</span>
+                <CalendarCheck size={16} />
+                <span>Attendance</span>
               </NavLink>
-            );
-          })}
+
+              {/* Regularization */}
+              <NavLink
+                to="/attendance/regularization"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                  flex items-center gap-2 rounded-lg
+                  px-3 py-2.5 text-sm transition
+                  ${
+                    isActive
+                      ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                      : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                  }
+                  `
+                }
+              >
+                <ClipboardCheck size={16} />
+                <span>Regularization</span>
+              </NavLink>
+
+            </div>
+          </div>
+
+          {/* =========================
+              BRANCHES & VENUES
+          ========================= */}
+          <NavLink
+            to="/branches"
+            onClick={onClose}
+            className={({ isActive }) =>
+              `
+              mt-2 flex items-center gap-3 rounded-lg px-4 py-3
+              text-sm font-medium transition
+              ${
+                isActive
+                  ? "bg-[#C51F32] text-white shadow-sm"
+                  : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+              }
+              `
+            }
+          >
+            <MapPinned size={19} />
+            <span>Branches & Venues</span>
+          </NavLink>
+
         </nav>
 
         {/* Bottom */}
-        <div className="border-t border-[#2A2A2A] p-4">
-          <p className="text-xs text-[#666]">
+        <div className="border-t border-gray-200 p-4">
+          <p className="text-xs font-medium text-[#C51F32]">
             4U Solutions
           </p>
 
-          <p className="mt-1 text-[11px] text-[#444]">
+          <p className="mt-1 text-xs text-gray-500">
             HR Management System
           </p>
         </div>
