@@ -11,9 +11,13 @@ import {
   MapPin,
   CalendarDays,
   Users,
-  UserPlus,
   FileText,
   UserMinus,
+  Clock,
+  WalletCards,
+  Calculator,
+  MinusCircle,
+  Landmark,
 } from "lucide-react";
 
 import logo from "../../assets/logo.jpeg";
@@ -25,8 +29,7 @@ function Sidebar({ isOpen, onClose }) {
   // ATTENDANCE
   // =========================
 
-  const attendanceActive =
-    location.pathname.startsWith("/attendance");
+  const attendanceActive = location.pathname.startsWith("/attendance");
 
   const [attendanceOpen, setAttendanceOpen] =
     useState(attendanceActive);
@@ -51,6 +54,16 @@ function Sidebar({ isOpen, onClose }) {
 
   const [employeeOpen, setEmployeeOpen] =
     useState(employeeActive);
+
+  // =========================
+  // PAYROLL
+  // =========================
+
+  const payrollActive =
+    location.pathname.startsWith("/payroll");
+
+  const [payrollOpen, setPayrollOpen] =
+    useState(payrollActive);
 
   return (
     <>
@@ -105,7 +118,6 @@ function Sidebar({ isOpen, onClose }) {
 
         </div>
 
-
         {/* =========================
             NAVIGATION
         ========================= */}
@@ -117,7 +129,6 @@ function Sidebar({ isOpen, onClose }) {
           <p className="mb-4 px-4 text-xs font-medium uppercase tracking-wide text-gray-500">
             Main Menu
           </p>
-
 
           {/* =========================
               DASHBOARD
@@ -150,10 +161,9 @@ function Sidebar({ isOpen, onClose }) {
             </span>
           </NavLink>
 
-
-          {/* =========================
+          {/* =================================================
               EMPLOYEE MANAGEMENT
-          ========================= */}
+          ================================================= */}
 
           <button
             type="button"
@@ -194,7 +204,6 @@ function Sidebar({ isOpen, onClose }) {
             />
 
           </button>
-
 
           {/* =========================
               EMPLOYEE SUB MENU
@@ -243,10 +252,6 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
-
-             
-
-
               {/* Documents */}
 
               <NavLink
@@ -276,7 +281,6 @@ function Sidebar({ isOpen, onClose }) {
                 </span>
 
               </NavLink>
-
 
               {/* Withdrawals */}
 
@@ -312,10 +316,9 @@ function Sidebar({ isOpen, onClose }) {
 
           </div>
 
-
-          {/* =========================
+          {/* =================================================
               ATTENDANCE
-          ========================= */}
+          ================================================= */}
 
           <button
             type="button"
@@ -357,7 +360,6 @@ function Sidebar({ isOpen, onClose }) {
 
           </button>
 
-
           {/* =========================
               ATTENDANCE SUB MENU
           ========================= */}
@@ -367,7 +369,7 @@ function Sidebar({ isOpen, onClose }) {
               overflow-hidden transition-all duration-200
               ${
                 attendanceOpen
-                  ? "max-h-40 opacity-100"
+                  ? "max-h-60 opacity-100"
                   : "max-h-0 opacity-0"
               }
             `}
@@ -375,7 +377,7 @@ function Sidebar({ isOpen, onClose }) {
 
             <div className="ml-5 border-l border-gray-200 pl-3">
 
-              {/* Attendance Overview */}
+              {/* Overview */}
 
               <NavLink
                 to="/attendance"
@@ -404,7 +406,6 @@ function Sidebar({ isOpen, onClose }) {
                 </span>
 
               </NavLink>
-
 
               {/* Regularization */}
 
@@ -436,7 +437,6 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
-
               {/* Geo-Fencing */}
 
               <NavLink
@@ -444,7 +444,7 @@ function Sidebar({ isOpen, onClose }) {
                 onClick={onClose}
                 className={({ isActive }) =>
                   `
-                    flex items-center gap-2
+                    mb-1 flex items-center gap-2
                     rounded-lg px-3 py-2.5
                     text-left text-sm transition
                     ${
@@ -467,14 +467,43 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
+              {/* Real-Time Attendance */}
+
+              <NavLink
+                to="/attendance/realtime"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <Clock
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Real-Time Attendance
+                </span>
+
+              </NavLink>
+
             </div>
 
           </div>
 
-
-          {/* =========================
+          {/* =================================================
               BRANCH & VENUE MANAGEMENT
-          ========================= */}
+          ================================================= */}
 
           <button
             type="button"
@@ -515,7 +544,6 @@ function Sidebar({ isOpen, onClose }) {
             />
 
           </button>
-
 
           {/* =========================
               BRANCH & VENUE SUB MENU
@@ -564,7 +592,6 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
-
               {/* Events */}
 
               <NavLink
@@ -599,8 +626,222 @@ function Sidebar({ isOpen, onClose }) {
 
           </div>
 
-        </nav>
+          {/* =================================================
+              PAYROLL MANAGEMENT
+          ================================================= */}
 
+          <button
+            type="button"
+            onClick={() =>
+              setPayrollOpen(!payrollOpen)
+            }
+            className={`
+              mt-2 mb-1 flex w-full items-center justify-between
+              rounded-lg px-4 py-3
+              text-left text-sm font-medium
+              transition
+              ${
+                payrollActive
+                  ? "bg-[#C51F32] text-white shadow-sm"
+                  : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+              }
+            `}
+          >
+
+            <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+
+              <WalletCards
+                size={19}
+                className="shrink-0"
+              />
+
+              <span className="flex-1 text-left">
+                Payroll
+              </span>
+
+            </div>
+
+            <ChevronDown
+              size={17}
+              className={`ml-2 shrink-0 transition-transform duration-200 ${
+                payrollOpen ? "rotate-180" : ""
+              }`}
+            />
+
+          </button>
+
+          {/* =========================
+              PAYROLL SUB MENU
+          ========================= */}
+
+          <div
+            className={`
+              overflow-hidden transition-all duration-200
+              ${
+                payrollOpen
+                  ? "max-h-96 opacity-100"
+                  : "max-h-0 opacity-0"
+              }
+            `}
+          >
+
+            <div className="ml-5 border-l border-gray-200 pl-3">
+
+              {/* Payroll Dashboard */}
+
+              <NavLink
+                to="/payroll"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    mb-1 flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <LayoutDashboard
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Payroll Dashboard
+                </span>
+
+              </NavLink>
+
+              {/* Payroll Processing */}
+
+              <NavLink
+                to="/payroll/processing"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    mb-1 flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <Calculator
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Payroll Processing
+                </span>
+
+              </NavLink>
+
+              {/* Salary Deductions */}
+
+              <NavLink
+                to="/payroll/deductions"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    mb-1 flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <MinusCircle
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Salary Deductions
+                </span>
+
+              </NavLink>
+
+              {/* PF & ESI */}
+
+              <NavLink
+                to="/payroll/statutory"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    mb-1 flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <Landmark
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  PF & ESI
+                </span>
+
+              </NavLink>
+
+              {/* Payroll Reports */}
+
+              <NavLink
+                to="/payroll/reports"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <FileText
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Payroll Reports
+                </span>
+
+              </NavLink>
+
+            </div>
+
+          </div>
+
+        </nav>
 
         {/* =========================
             BOTTOM

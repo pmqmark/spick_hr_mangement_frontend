@@ -27,12 +27,26 @@ import EditEvent from "./pages/branch-venue/EditEvent";
 // Attendance Management
 import AttendanceRegularization from "./pages/AttendanceRegularization";
 import GeoFence from "./pages/GeoFence";
+import RealTimeAttendance from "./pages/RealTimeAttendance";
+
+// Payroll
+import Payroll from "./pages/Payroll";
+import PayrollProcess from "./pages/PayrollProcess";
+import SalaryDeduction from "./components/Payroll/SalaryDeduction";
+import PayrollStatuatory from "./components/Payroll/PayrollStatuatory";
+
+// Page Not Found
+import PNF from "./pages/PNF";
 
 function App() {
   return (
     <>
       <BrowserRouter>
         <Routes>
+
+          {/* Root */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
+
           {/* Authentication */}
           <Route path="/login" element={<Login />} />
 
@@ -42,20 +56,26 @@ function App() {
           {/* Attendance */}
           <Route path="/attendance" element={<Attendance />} />
 
-          {/*  EMPLOYEE MANAGEMENT*/}
+          {/* =================================================
+              EMPLOYEE MANAGEMENT
+          ================================================= */}
 
           <Route path="/employees" element={<Employees />} />
           <Route path="/employees/add" element={<AddEmployee />} />
           <Route path="/employees/:id" element={<EmployeeDetails />} />
           <Route path="/employees/:id/edit" element={<EditEmployee />} />
-          <Route path="/employees/documents" element={<EmployeeDocuments />} />
-
+          <Route
+            path="/employees/documents"
+            element={<EmployeeDocuments />}
+          />
           <Route
             path="/employees/withdrawals"
             element={<EmployeeWithdrawals />}
           />
 
-          {/*   BRANCH / VENUE MANAGEMENT*/}
+          {/* =================================================
+              BRANCH / VENUE MANAGEMENT
+          ================================================= */}
 
           <Route path="/branches" element={<Branches />} />
           <Route path="/branches/add" element={<AddBranch />} />
@@ -76,9 +96,47 @@ function App() {
             path="/attendance/regularization"
             element={<AttendanceRegularization />}
           />
-          <Route path="/attendance/geofence" element={<GeoFence />} />
-          {/* Default */}
-          <Route path="*" element={<Navigate to="/login" replace />} />
+
+          <Route
+            path="/attendance/geofence"
+            element={<GeoFence />}
+          />
+
+          <Route
+            path="/attendance/realtime"
+            element={<RealTimeAttendance />}
+          />
+
+          {/* =================================================
+              PAYROLL
+          ================================================= */}
+
+          <Route path="/payroll" element={<Payroll />} />
+
+          <Route
+            path="/payroll/processing"
+            element={<PayrollProcess />}
+          />
+
+          <Route
+            path="/payroll/deductions"
+            element={<SalaryDeduction />}
+          />
+
+          <Route
+            path="/payroll/statutory"
+            element={<PayrollStatuatory />}
+          />
+
+          {/* =================================================
+              PAGE NOT FOUND
+          ================================================= */}
+
+          <Route path="/pnf" element={<PNF />} />
+
+          {/* Catch-all */}
+          <Route path="*" element={<Navigate to="/pnf" replace />} />
+
         </Routes>
       </BrowserRouter>
     </>
