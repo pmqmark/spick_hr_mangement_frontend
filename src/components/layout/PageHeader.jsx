@@ -7,7 +7,7 @@ function PageHeader({ title, description, action }) {
       {/* Title & Description */}
       <div>
         <h1 className="text-2xl font-bold text-[#111111]">
-          {title}
+          {title} 
         </h1>
 
         {description && (

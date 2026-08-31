@@ -1,4 +1,3 @@
-
 import "./App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
@@ -16,10 +15,15 @@ import AddEvent from "./pages/branch-venue/AddEvent";
 import EventDetails from "./pages/branch-venue/EventDetails";
 import EditEvent from "./pages/branch-venue/EditEvent";
 
-
 // Attendance Management
 import AttendanceRegularization from "./pages/AttendanceRegularization";
 import GeoFence from "./pages/GeoFence";
+import RealTimeAttendance from "./pages/RealTimeAttendance";
+import Payroll from "./pages/Payroll";
+import PayrollProcess from "./pages/PayrollProcess";
+import PNF from "./pages/PNF";
+import SalaryDeduction from "./components/Payroll/SalaryDeduction";
+import PayrollStatuatory from "./components/Payroll/PayrollStatuatory";
 
 function App() {
   return (
@@ -40,19 +44,23 @@ function App() {
           <Route path="/events/add" element={<AddEvent />} />
           <Route path="/events/:id" element={<EventDetails />} />
           <Route path="/events/:id/edit" element={<EditEvent />} />
-          
 
           {/* Attendance Management */}
           <Route
             path="/attendance/regularization"
             element={<AttendanceRegularization />}
           />
-          <Route
-            path="/attendance/geofence"
-            element={<GeoFence />}
-          />
+          <Route path="/attendance/geofence" element={<GeoFence />} />
+          <Route path="/attendance/realtime" element={<RealTimeAttendance />} />
 
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          {/* Payroll */}
+          <Route path="/payroll" element={<Payroll />} />
+          <Route path="/payroll/processing" element={<PayrollProcess />} />
+          <Route path="/payroll/deductions" element={<SalaryDeduction />}/>
+          <Route path="/payroll/statutory" element={<PayrollStatuatory />}/>
+
+
+          <Route path="*" element={<Navigate to="/pnf" replace />} />
         </Routes>
       </BrowserRouter>
     </>
@@ -60,4 +68,3 @@ function App() {
 }
 
 export default App;
-
