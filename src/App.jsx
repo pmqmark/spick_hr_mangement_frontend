@@ -1,9 +1,17 @@
-
 import "./App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Attendance from "./pages/Attendance";
+
+// Employee Management
+import Employees from "./pages/employees/Employees";
+import AddEmployee from "./pages/employees/AddEmployee";
+import EmployeeDetails from "./pages/employees/EmployeeDetails";
+import EditEmployee from "./pages/employees/EditEmployee";
+import EmployeeDocuments from "./pages/employees/EmployeeDocuments";
+import EmployeeWithdrawals from "./pages/employees/EmployeeWithdrawals";
 
 // Branch / Venue Management
 import Branches from "./pages/branch-venue/Branches";
@@ -16,7 +24,6 @@ import AddEvent from "./pages/branch-venue/AddEvent";
 import EventDetails from "./pages/branch-venue/EventDetails";
 import EditEvent from "./pages/branch-venue/EditEvent";
 
-
 // Attendance Management
 import AttendanceRegularization from "./pages/AttendanceRegularization";
 import GeoFence from "./pages/GeoFence";
@@ -26,32 +33,51 @@ function App() {
     <>
       <BrowserRouter>
         <Routes>
+          {/* Authentication */}
           <Route path="/login" element={<Login />} />
+
+          {/* Dashboard */}
           <Route path="/dashboard" element={<Dashboard />} />
+
+          {/* Attendance */}
           <Route path="/attendance" element={<Attendance />} />
 
-          {/* Branch / Venue Management */}
+          {/*  EMPLOYEE MANAGEMENT*/}
+
+          <Route path="/employees" element={<Employees />} />
+          <Route path="/employees/add" element={<AddEmployee />} />
+          <Route path="/employees/:id" element={<EmployeeDetails />} />
+          <Route path="/employees/:id/edit" element={<EditEmployee />} />
+          <Route path="/employees/documents" element={<EmployeeDocuments />} />
+
+          <Route
+            path="/employees/withdrawals"
+            element={<EmployeeWithdrawals />}
+          />
+
+          {/*   BRANCH / VENUE MANAGEMENT*/}
+
           <Route path="/branches" element={<Branches />} />
           <Route path="/branches/add" element={<AddBranch />} />
           <Route path="/branches/:id" element={<BranchDetails />} />
           <Route path="/branches/:id/edit" element={<EditBranch />} />
 
+          {/* Events */}
           <Route path="/events" element={<Events />} />
           <Route path="/events/add" element={<AddEvent />} />
           <Route path="/events/:id" element={<EventDetails />} />
           <Route path="/events/:id/edit" element={<EditEvent />} />
-          
 
-          {/* Attendance Management */}
+          {/* =================================================
+              ATTENDANCE MANAGEMENT
+          ================================================= */}
+
           <Route
             path="/attendance/regularization"
             element={<AttendanceRegularization />}
           />
-          <Route
-            path="/attendance/geofence"
-            element={<GeoFence />}
-          />
-
+          <Route path="/attendance/geofence" element={<GeoFence />} />
+          {/* Default */}
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
@@ -60,4 +86,3 @@ function App() {
 }
 
 export default App;
-

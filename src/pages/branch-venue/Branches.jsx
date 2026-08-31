@@ -12,9 +12,14 @@ import {
   Trash2,
   X,
   AlertTriangle,
+  Power,
 } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
+
+// =====================================================
+// DUMMY BRANCH DATA
+// =====================================================
 
 const initialBranches = [
   {
@@ -27,6 +32,7 @@ const initialBranches = [
     employees: 45,
     status: "Active",
   },
+
   {
     id: 2,
     code: "CLT-001",
@@ -37,6 +43,7 @@ const initialBranches = [
     employees: 32,
     status: "Active",
   },
+
   {
     id: 3,
     code: "TVM-001",
@@ -47,6 +54,7 @@ const initialBranches = [
     employees: 28,
     status: "Active",
   },
+
   {
     id: 4,
     code: "KNR-001",
@@ -59,20 +67,31 @@ const initialBranches = [
   },
 ];
 
+// =====================================================
+// BRANCHES
+// =====================================================
+
 function Branches() {
   const navigate = useNavigate();
 
+  // =====================================================
+  // STATES
+  // =====================================================
+
   const [branches, setBranches] = useState(initialBranches);
+
   const [search, setSearch] = useState("");
+
   const [openMenu, setOpenMenu] = useState(null);
+
   const [deleteBranch, setDeleteBranch] = useState(null);
 
-  // =========================
+  // =====================================================
   // SEARCH
-  // =========================
+  // =====================================================
 
   const filteredBranches = branches.filter((branch) => {
-    const searchValue = search.toLowerCase();
+    const searchValue = search.trim().toLowerCase();
 
     return (
       branch.name.toLowerCase().includes(searchValue) ||
@@ -82,15 +101,37 @@ function Branches() {
     );
   });
 
-  // =========================
+  // =====================================================
+  // ACTIVATE / DEACTIVATE BRANCH
+  // =====================================================
+
+  const handleToggleStatus = (branchId) => {
+    setBranches((previousBranches) =>
+      previousBranches.map((branch) =>
+        branch.id === branchId
+          ? {
+              ...branch,
+              status:
+                branch.status === "Active"
+                  ? "Inactive"
+                  : "Active",
+            }
+          : branch
+      )
+    );
+
+    setOpenMenu(null);
+  };
+
+  // =====================================================
   // DELETE BRANCH
-  // =========================
+  // =====================================================
 
   const handleDeleteBranch = () => {
     if (!deleteBranch) return;
 
-    setBranches((prevBranches) =>
-      prevBranches.filter(
+    setBranches((previousBranches) =>
+      previousBranches.filter(
         (branch) => branch.id !== deleteBranch.id
       )
     );
@@ -99,12 +140,16 @@ function Branches() {
     setOpenMenu(null);
   };
 
-  // =========================
+  // =====================================================
   // SUMMARY DATA
-  // =========================
+  // =====================================================
 
   const activeBranches = branches.filter(
     (branch) => branch.status === "Active"
+  ).length;
+
+  const inactiveBranches = branches.filter(
+    (branch) => branch.status === "Inactive"
   ).length;
 
   const totalEmployees = branches.reduce(
@@ -112,12 +157,16 @@ function Branches() {
     0
   );
 
+  // =====================================================
+  // RETURN
+  // =====================================================
+
   return (
     <DashboardLayout>
 
-      {/* =========================
+      {/* =================================================
           PAGE HEADER
-      ========================= */}
+      ================================================= */}
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
@@ -143,11 +192,11 @@ function Branches() {
       </div>
 
 
-      {/* =========================
+      {/* =================================================
           SUMMARY CARDS
-      ========================= */}
+      ================================================= */}
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
         {/* Total Branches */}
 
@@ -195,7 +244,34 @@ function Branches() {
             </div>
 
             <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#F3F8F3] text-green-600">
-              <MapPin size={21} />
+              <Power size={21} />
+            </div>
+
+          </div>
+
+        </div>
+
+
+        {/* Inactive Branches */}
+
+        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5 shadow-sm">
+
+          <div className="flex items-center justify-between">
+
+            <div>
+
+              <p className="text-sm text-[#777777]">
+                Inactive Branches
+              </p>
+
+              <p className="mt-2 text-2xl font-bold text-[#111111]">
+                {inactiveBranches}
+              </p>
+
+            </div>
+
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
+              <Power size={21} />
             </div>
 
           </div>
@@ -232,13 +308,15 @@ function Branches() {
       </div>
 
 
-      {/* =========================
+      {/* =================================================
           BRANCH TABLE CARD
-      ========================= */}
+      ================================================= */}
 
       <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white shadow-sm">
 
-        {/* Table Header */}
+        {/* =================================================
+            TABLE HEADER
+        ================================================= */}
 
         <div className="flex flex-col gap-4 border-b border-[#EEEEEE] p-5 sm:flex-row sm:items-center sm:justify-between">
 
@@ -255,7 +333,7 @@ function Branches() {
           </div>
 
 
-          {/* Search */}
+          {/* SEARCH */}
 
           <div className="relative w-full sm:w-72">
 
@@ -277,9 +355,9 @@ function Branches() {
         </div>
 
 
-        {/* =========================
+        {/* =================================================
             TABLE
-        ========================= */}
+        ================================================= */}
 
         <div className="overflow-x-auto">
 
@@ -331,7 +409,9 @@ function Branches() {
                   className="border-b border-[#F0F0F0] transition hover:bg-[#FCFCFC]"
                 >
 
-                  {/* Branch */}
+                  {/* =================================================
+                      BRANCH
+                  ================================================= */}
 
                   <td className="px-5 py-4">
 
@@ -358,7 +438,9 @@ function Branches() {
                   </td>
 
 
-                  {/* Code */}
+                  {/* =================================================
+                      CODE
+                  ================================================= */}
 
                   <td className="px-5 py-4">
 
@@ -369,7 +451,9 @@ function Branches() {
                   </td>
 
 
-                  {/* Manager */}
+                  {/* =================================================
+                      MANAGER
+                  ================================================= */}
 
                   <td className="px-5 py-4">
 
@@ -380,31 +464,43 @@ function Branches() {
                   </td>
 
 
-                  {/* Contact */}
+                  {/* =================================================
+                      CONTACT
+                  ================================================= */}
 
                   <td className="px-5 py-4">
 
                     <div className="flex items-center gap-2 text-sm text-[#555555]">
+
                       <Phone size={15} />
+
                       {branch.contact}
+
                     </div>
 
                   </td>
 
 
-                  {/* Employees */}
+                  {/* =================================================
+                      EMPLOYEES
+                  ================================================= */}
 
                   <td className="px-5 py-4">
 
                     <div className="flex items-center gap-2 text-sm text-[#555555]">
+
                       <Users size={15} />
+
                       {branch.employees}
+
                     </div>
 
                   </td>
 
 
-                  {/* Status */}
+                  {/* =================================================
+                      STATUS
+                  ================================================= */}
 
                   <td className="px-5 py-4">
 
@@ -421,7 +517,9 @@ function Branches() {
                   </td>
 
 
-                  {/* Actions */}
+                  {/* =================================================
+                      ACTIONS
+                  ================================================= */}
 
                   <td className="relative px-5 py-4 text-right">
 
@@ -440,13 +538,15 @@ function Branches() {
                     </button>
 
 
-                    {/* Action Menu */}
+                    {/* =================================================
+                        ACTION MENU
+                    ================================================= */}
 
                     {openMenu === branch.id && (
 
-                      <div className="absolute right-5 top-12 z-20 w-40 rounded-lg border border-[#E5E5E5] bg-white p-1.5 text-left shadow-lg">
+                      <div className="absolute right-5 top-12 z-20 w-48 rounded-lg border border-[#E5E5E5] bg-white p-1.5 text-left shadow-lg">
 
-                        {/* View */}
+                        {/* VIEW */}
 
                         <button
                           type="button"
@@ -461,7 +561,7 @@ function Branches() {
                         </button>
 
 
-                        {/* Edit */}
+                        {/* EDIT */}
 
                         <button
                           type="button"
@@ -476,7 +576,32 @@ function Branches() {
                         </button>
 
 
-                        {/* Delete */}
+                        {/* =================================================
+                            ACTIVATE / DEACTIVATE
+                        ================================================= */}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleToggleStatus(branch.id)
+                          }
+                          className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition ${
+                            branch.status === "Active"
+                              ? "text-orange-600 hover:bg-orange-50"
+                              : "text-green-600 hover:bg-green-50"
+                          }`}
+                        >
+
+                          <Power size={16} />
+
+                          {branch.status === "Active"
+                            ? "Deactivate"
+                            : "Activate"}
+
+                        </button>
+
+
+                        {/* DELETE */}
 
                         <button
                           type="button"
@@ -501,7 +626,9 @@ function Branches() {
               ))}
 
 
-              {/* No Results */}
+              {/* =================================================
+                  NO RESULTS
+              ================================================= */}
 
               {filteredBranches.length === 0 && (
 
@@ -544,9 +671,9 @@ function Branches() {
       </div>
 
 
-      {/* =========================
+      {/* =================================================
           DELETE CONFIRMATION MODAL
-      ========================= */}
+      ================================================= */}
 
       {deleteBranch && (
 
@@ -554,7 +681,7 @@ function Branches() {
 
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
 
-            {/* Top */}
+            {/* TOP */}
 
             <div className="flex items-start justify-between">
 
@@ -573,7 +700,7 @@ function Branches() {
             </div>
 
 
-            {/* Content */}
+            {/* CONTENT */}
 
             <div className="mt-4">
 
@@ -582,11 +709,15 @@ function Branches() {
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-gray-500">
+
                 Are you sure you want to delete{" "}
+
                 <span className="font-semibold text-gray-700">
                   {deleteBranch.name}
                 </span>
+
                 ?
+
               </p>
 
               <p className="mt-2 text-xs text-gray-400">
@@ -596,11 +727,11 @@ function Branches() {
             </div>
 
 
-            {/* Actions */}
+            {/* BUTTONS */}
 
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
 
-              {/* Cancel */}
+              {/* CANCEL */}
 
               <button
                 type="button"
@@ -611,7 +742,7 @@ function Branches() {
               </button>
 
 
-              {/* Delete */}
+              {/* DELETE */}
 
               <button
                 type="button"
