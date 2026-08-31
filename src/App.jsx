@@ -30,7 +30,13 @@ function App() {
     <>
       <BrowserRouter>
         <Routes>
+          {/* Root */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
+
+          {/* Authentication */}
           <Route path="/login" element={<Login />} />
+
+          {/* Main */}
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/attendance" element={<Attendance />} />
 
@@ -56,10 +62,13 @@ function App() {
           {/* Payroll */}
           <Route path="/payroll" element={<Payroll />} />
           <Route path="/payroll/processing" element={<PayrollProcess />} />
-          <Route path="/payroll/deductions" element={<SalaryDeduction />}/>
-          <Route path="/payroll/statutory" element={<PayrollStatuatory />}/>
+          <Route path="/payroll/deductions" element={<SalaryDeduction />} />
+          <Route path="/payroll/statutory" element={<PayrollStatuatory />} />
 
+          {/* Page Not Found */}
+          <Route path="/pnf" element={<PNF />} />
 
+          {/* Catch-all */}
           <Route path="*" element={<Navigate to="/pnf" replace />} />
         </Routes>
       </BrowserRouter>
