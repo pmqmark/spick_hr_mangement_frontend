@@ -18,6 +18,10 @@ import {
   Calculator,
   MinusCircle,
   Landmark,
+  Package,
+  PackagePlus,
+  RotateCcw,
+  Receipt,
 } from "lucide-react";
 
 import logo from "../../assets/logo.jpeg";
@@ -29,7 +33,8 @@ function Sidebar({ isOpen, onClose }) {
   // ATTENDANCE
   // =========================
 
-  const attendanceActive = location.pathname.startsWith("/attendance");
+  const attendanceActive =
+    location.pathname.startsWith("/attendance");
 
   const [attendanceOpen, setAttendanceOpen] =
     useState(attendanceActive);
@@ -64,6 +69,20 @@ function Sidebar({ isOpen, onClose }) {
 
   const [payrollOpen, setPayrollOpen] =
     useState(payrollActive);
+
+  // =========================
+  // UNIFORM & STOCK MANAGEMENT
+  // =========================
+
+  const uniformStockActive =
+    location.pathname.startsWith("/uniform-stock");
+
+  const [uniformStockOpen, setUniformStockOpen] =
+    useState(uniformStockActive);
+    const handleNavClick = (path) => {
+  navigate(path);
+  setOpenMenu(null);
+};
 
   return (
     <>
@@ -118,6 +137,7 @@ function Sidebar({ isOpen, onClose }) {
 
         </div>
 
+
         {/* =========================
             NAVIGATION
         ========================= */}
@@ -130,9 +150,10 @@ function Sidebar({ isOpen, onClose }) {
             Main Menu
           </p>
 
-          {/* =========================
+
+          {/* =================================================
               DASHBOARD
-          ========================= */}
+          ================================================= */}
 
           <NavLink
             to="/dashboard"
@@ -151,6 +172,7 @@ function Sidebar({ isOpen, onClose }) {
               `
             }
           >
+
             <LayoutDashboard
               size={19}
               className="shrink-0"
@@ -159,7 +181,9 @@ function Sidebar({ isOpen, onClose }) {
             <span className="flex-1 text-left">
               Dashboard
             </span>
+
           </NavLink>
+
 
           {/* =================================================
               EMPLOYEE MANAGEMENT
@@ -204,6 +228,7 @@ function Sidebar({ isOpen, onClose }) {
             />
 
           </button>
+
 
           {/* =========================
               EMPLOYEE SUB MENU
@@ -252,6 +277,7 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
+
               {/* Documents */}
 
               <NavLink
@@ -281,6 +307,7 @@ function Sidebar({ isOpen, onClose }) {
                 </span>
 
               </NavLink>
+
 
               {/* Withdrawals */}
 
@@ -315,6 +342,7 @@ function Sidebar({ isOpen, onClose }) {
             </div>
 
           </div>
+
 
           {/* =================================================
               ATTENDANCE
@@ -359,6 +387,7 @@ function Sidebar({ isOpen, onClose }) {
             />
 
           </button>
+
 
           {/* =========================
               ATTENDANCE SUB MENU
@@ -407,6 +436,7 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
+
               {/* Regularization */}
 
               <NavLink
@@ -437,6 +467,7 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
+
               {/* Geo-Fencing */}
 
               <NavLink
@@ -466,6 +497,7 @@ function Sidebar({ isOpen, onClose }) {
                 </span>
 
               </NavLink>
+
 
               {/* Real-Time Attendance */}
 
@@ -500,6 +532,7 @@ function Sidebar({ isOpen, onClose }) {
             </div>
 
           </div>
+
 
           {/* =================================================
               BRANCH & VENUE MANAGEMENT
@@ -544,6 +577,7 @@ function Sidebar({ isOpen, onClose }) {
             />
 
           </button>
+
 
           {/* =========================
               BRANCH & VENUE SUB MENU
@@ -592,6 +626,7 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
+
               {/* Events */}
 
               <NavLink
@@ -625,6 +660,197 @@ function Sidebar({ isOpen, onClose }) {
             </div>
 
           </div>
+
+
+          {/* =================================================
+              UNIFORM & STOCK MANAGEMENT
+          ================================================= */}
+
+          <button
+            type="button"
+            onClick={() =>
+              setUniformStockOpen(!uniformStockOpen)
+            }
+            className={`
+              mt-2 mb-1 flex w-full items-center justify-between
+              rounded-lg px-4 py-3
+              text-left text-sm font-medium
+              transition
+              ${
+                uniformStockActive
+                  ? "bg-[#C51F32] text-white shadow-sm"
+                  : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+              }
+            `}
+          >
+
+            <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+
+              <Package
+                size={19}
+                className="shrink-0"
+              />
+
+              <span className="flex-1 text-left">
+                Uniform & Stock Management
+              </span>
+
+            </div>
+
+            <ChevronDown
+              size={17}
+              className={`ml-2 shrink-0 transition-transform duration-200 ${
+                uniformStockOpen ? "rotate-180" : ""
+              }`}
+            />
+
+          </button>
+
+
+          {/* =========================
+              UNIFORM & STOCK SUB MENU
+          ========================= */}
+
+          <div
+            className={`
+              overflow-hidden transition-all duration-200
+              ${
+                uniformStockOpen
+                  ? "max-h-72 opacity-100"
+                  : "max-h-0 opacity-0"
+              }
+            `}
+          >
+
+            <div className="ml-5 border-l border-gray-200 pl-3">
+
+              {/* Stock Management */}
+
+              <NavLink
+                to="/uniform-stock"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    mb-1 flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <Package
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Stock Management
+                </span>
+
+              </NavLink>
+
+
+              {/* Uniform Issue */}
+
+              <NavLink
+                to="/uniform-stock/issue"
+                onClick={handleNavClick}
+                className={({ isActive }) =>
+                  `
+                    mb-1 flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <PackagePlus
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Uniform Issue
+                </span>
+
+              </NavLink>
+
+
+              {/* Uniform Return */}
+
+              <NavLink
+                to="/uniform-stock/return"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    mb-1 flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <RotateCcw
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Uniform Return
+                </span>
+
+              </NavLink>
+
+
+              {/* Uniform Recovery */}
+
+              <NavLink
+                to="/uniform-stock/recovery"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `
+                    flex items-center gap-2
+                    rounded-lg px-3 py-2.5
+                    text-left text-sm transition
+                    ${
+                      isActive
+                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                    }
+                  `
+                }
+              >
+
+                <Receipt
+                  size={16}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Uniform Recovery
+                </span>
+
+              </NavLink>
+
+            </div>
+
+          </div>
+
 
           {/* =================================================
               PAYROLL MANAGEMENT
@@ -669,6 +895,7 @@ function Sidebar({ isOpen, onClose }) {
             />
 
           </button>
+
 
           {/* =========================
               PAYROLL SUB MENU
@@ -717,6 +944,7 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
+
               {/* Payroll Processing */}
 
               <NavLink
@@ -746,6 +974,7 @@ function Sidebar({ isOpen, onClose }) {
                 </span>
 
               </NavLink>
+
 
               {/* Salary Deductions */}
 
@@ -777,6 +1006,7 @@ function Sidebar({ isOpen, onClose }) {
 
               </NavLink>
 
+
               {/* PF & ESI */}
 
               <NavLink
@@ -806,6 +1036,7 @@ function Sidebar({ isOpen, onClose }) {
                 </span>
 
               </NavLink>
+
 
               {/* Payroll Reports */}
 
@@ -843,6 +1074,7 @@ function Sidebar({ isOpen, onClose }) {
 
         </nav>
 
+
         {/* =========================
             BOTTOM
         ========================= */}
@@ -865,3 +1097,4 @@ function Sidebar({ isOpen, onClose }) {
 }
 
 export default Sidebar;
+

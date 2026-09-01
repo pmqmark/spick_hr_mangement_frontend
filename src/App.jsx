@@ -35,6 +35,13 @@ import PayrollProcess from "./pages/PayrollProcess";
 import SalaryDeduction from "./components/Payroll/SalaryDeduction";
 import PayrollStatuatory from "./components/Payroll/PayrollStatuatory";
 
+// Uniform & Stock Management
+import AddStock from "./pages/uniform-stock/AddStock";
+import UniformIssue from "./pages/uniform-stock/UniformIssue";
+import StockManagement from "./pages/uniform-stock/StockManagement";
+import UniformRecovery from "./pages/uniform-stock/UniformRecovery";
+import UniformReturn from "./pages/uniform-stock/UniformReturn";
+
 // Page Not Found
 import PNF from "./pages/PNF";
 
@@ -43,7 +50,6 @@ function App() {
     <>
       <BrowserRouter>
         <Routes>
-
           {/* Root */}
           <Route path="/" element={<Navigate to="/login" replace />} />
 
@@ -64,10 +70,7 @@ function App() {
           <Route path="/employees/add" element={<AddEmployee />} />
           <Route path="/employees/:id" element={<EmployeeDetails />} />
           <Route path="/employees/:id/edit" element={<EditEmployee />} />
-          <Route
-            path="/employees/documents"
-            element={<EmployeeDocuments />}
-          />
+          <Route path="/employees/documents" element={<EmployeeDocuments />} />
           <Route
             path="/employees/withdrawals"
             element={<EmployeeWithdrawals />}
@@ -97,15 +100,9 @@ function App() {
             element={<AttendanceRegularization />}
           />
 
-          <Route
-            path="/attendance/geofence"
-            element={<GeoFence />}
-          />
+          <Route path="/attendance/geofence" element={<GeoFence />} />
 
-          <Route
-            path="/attendance/realtime"
-            element={<RealTimeAttendance />}
-          />
+          <Route path="/attendance/realtime" element={<RealTimeAttendance />} />
 
           {/* =================================================
               PAYROLL
@@ -113,21 +110,20 @@ function App() {
 
           <Route path="/payroll" element={<Payroll />} />
 
-          <Route
-            path="/payroll/processing"
-            element={<PayrollProcess />}
-          />
+          <Route path="/payroll/processing" element={<PayrollProcess />} />
 
-          <Route
-            path="/payroll/deductions"
-            element={<SalaryDeduction />}
-          />
+          <Route path="/payroll/deductions" element={<SalaryDeduction />} />
 
-          <Route
-            path="/payroll/statutory"
-            element={<PayrollStatuatory />}
-          />
+          <Route path="/payroll/statutory" element={<PayrollStatuatory />} />
+          {/* =================================================
+              UNIFORM & STOCK MANAGEMENT
+            ================================================= */}
 
+          <Route path="/uniform-stock" element={<StockManagement />} />
+          <Route path="/uniform-stock/add" element={<AddStock />} />
+          <Route path="/uniform-stock/issue" element={<UniformIssue />} />
+          <Route path="/uniform-stock/recovery" element={<UniformRecovery />} />
+          <Route path="/uniform-stock/return" element={<UniformReturn />} />
           {/* =================================================
               PAGE NOT FOUND
           ================================================= */}
@@ -136,7 +132,6 @@ function App() {
 
           {/* Catch-all */}
           <Route path="*" element={<Navigate to="/pnf" replace />} />
-
         </Routes>
       </BrowserRouter>
     </>
