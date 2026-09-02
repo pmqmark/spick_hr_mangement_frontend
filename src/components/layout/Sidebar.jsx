@@ -22,9 +22,13 @@ import {
   PackagePlus,
   RotateCcw,
   Receipt,
+  CheckCircle2,
+  History,
 } from "lucide-react";
 
 import logo from "../../assets/logo.jpeg";
+import RoleComponent from "../common/RoleComponent";
+import { ROLES } from "../common/Roles";
 
 function Sidebar({ isOpen, onClose }) {
   const location = useLocation();
@@ -33,11 +37,9 @@ function Sidebar({ isOpen, onClose }) {
   // ATTENDANCE
   // =========================
 
-  const attendanceActive =
-    location.pathname.startsWith("/attendance");
+  const attendanceActive = location.pathname.startsWith("/attendance");
 
-  const [attendanceOpen, setAttendanceOpen] =
-    useState(attendanceActive);
+  const [attendanceOpen, setAttendanceOpen] = useState(attendanceActive);
 
   // =========================
   // BRANCH & VENUE MANAGEMENT
@@ -47,42 +49,39 @@ function Sidebar({ isOpen, onClose }) {
     location.pathname.startsWith("/branches") ||
     location.pathname.startsWith("/events");
 
-  const [branchVenueOpen, setBranchVenueOpen] =
-    useState(branchVenueActive);
+  const [branchVenueOpen, setBranchVenueOpen] = useState(branchVenueActive);
 
   // =========================
   // EMPLOYEE MANAGEMENT
   // =========================
 
-  const employeeActive =
-    location.pathname.startsWith("/employees");
+  const employeeActive = location.pathname.startsWith("/employees");
 
-  const [employeeOpen, setEmployeeOpen] =
-    useState(employeeActive);
+  const [employeeOpen, setEmployeeOpen] = useState(employeeActive);
 
   // =========================
   // PAYROLL
   // =========================
 
-  const payrollActive =
-    location.pathname.startsWith("/payroll");
+  const payrollActive = location.pathname.startsWith("/payroll");
 
-  const [payrollOpen, setPayrollOpen] =
-    useState(payrollActive);
+  const [payrollOpen, setPayrollOpen] = useState(payrollActive);
 
   // =========================
   // UNIFORM & STOCK MANAGEMENT
   // =========================
 
-  const uniformStockActive =
-    location.pathname.startsWith("/uniform-stock");
+  const uniformStockActive = location.pathname.startsWith("/uniform-stock");
 
-  const [uniformStockOpen, setUniformStockOpen] =
-    useState(uniformStockActive);
-    const handleNavClick = (path) => {
-  navigate(path);
-  setOpenMenu(null);
-};
+  const [uniformStockOpen, setUniformStockOpen] = useState(uniformStockActive);
+
+  // =========================
+  // CLIENT PORTAL
+  // =========================
+
+  const clientPortalActive = location.pathname.startsWith("/client");
+
+  const [clientPortalOpen, setClientPortalOpen] = useState(clientPortalActive);
 
   return (
     <>
@@ -112,13 +111,11 @@ function Sidebar({ isOpen, onClose }) {
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-
         {/* =========================
             LOGO
         ========================= */}
 
         <div className="flex h-20 items-center justify-between border-b border-gray-200 px-5">
-
           <img
             src={logo}
             alt="4U Solutions"
@@ -134,22 +131,18 @@ function Sidebar({ isOpen, onClose }) {
           >
             <X size={20} />
           </button>
-
         </div>
-
 
         {/* =========================
             NAVIGATION
         ========================= */}
 
         <nav className="flex-1 overflow-y-auto px-4 py-5">
-
           {/* Section Title */}
 
           <p className="mb-4 px-4 text-xs font-medium uppercase tracking-wide text-gray-500">
             Main Menu
           </p>
-
 
           {/* =================================================
               DASHBOARD
@@ -172,18 +165,10 @@ function Sidebar({ isOpen, onClose }) {
               `
             }
           >
+            <LayoutDashboard size={19} className="shrink-0" />
 
-            <LayoutDashboard
-              size={19}
-              className="shrink-0"
-            />
-
-            <span className="flex-1 text-left">
-              Dashboard
-            </span>
-
+            <span className="flex-1 text-left">Dashboard</span>
           </NavLink>
-
 
           {/* =================================================
               EMPLOYEE MANAGEMENT
@@ -191,9 +176,7 @@ function Sidebar({ isOpen, onClose }) {
 
           <button
             type="button"
-            onClick={() =>
-              setEmployeeOpen(!employeeOpen)
-            }
+            onClick={() => setEmployeeOpen(!employeeOpen)}
             className={`
               mb-1 flex w-full items-center justify-between
               rounded-lg px-4 py-3
@@ -206,18 +189,10 @@ function Sidebar({ isOpen, onClose }) {
               }
             `}
           >
-
             <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+              <Users size={19} className="shrink-0" />
 
-              <Users
-                size={19}
-                className="shrink-0"
-              />
-
-              <span className="flex-1 text-left">
-                Employee Management
-              </span>
-
+              <span className="flex-1 text-left">Employee Management</span>
             </div>
 
             <ChevronDown
@@ -226,9 +201,7 @@ function Sidebar({ isOpen, onClose }) {
                 employeeOpen ? "rotate-180" : ""
               }`}
             />
-
           </button>
-
 
           {/* =========================
               EMPLOYEE SUB MENU
@@ -237,16 +210,10 @@ function Sidebar({ isOpen, onClose }) {
           <div
             className={`
               overflow-hidden transition-all duration-200
-              ${
-                employeeOpen
-                  ? "max-h-60 opacity-100"
-                  : "max-h-0 opacity-0"
-              }
+              ${employeeOpen ? "max-h-60 opacity-100" : "max-h-0 opacity-0"}
             `}
           >
-
             <div className="ml-5 border-l border-gray-200 pl-3">
-
               {/* Employees */}
 
               <NavLink
@@ -265,18 +232,10 @@ function Sidebar({ isOpen, onClose }) {
                   `
                 }
               >
+                <Users size={16} className="shrink-0" />
 
-                <Users
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Employees
-                </span>
-
+                <span className="flex-1 text-left">Employees</span>
               </NavLink>
-
 
               {/* Documents */}
 
@@ -296,18 +255,10 @@ function Sidebar({ isOpen, onClose }) {
                   `
                 }
               >
+                <FileText size={16} className="shrink-0" />
 
-                <FileText
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Documents
-                </span>
-
+                <span className="flex-1 text-left">Documents</span>
               </NavLink>
-
 
               {/* Withdrawals */}
 
@@ -327,340 +278,266 @@ function Sidebar({ isOpen, onClose }) {
                   `
                 }
               >
+                <UserMinus size={16} className="shrink-0" />
 
-                <UserMinus
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Withdrawals
-                </span>
-
+                <span className="flex-1 text-left">Withdrawals</span>
               </NavLink>
-
             </div>
-
           </div>
-
 
           {/* =================================================
               ATTENDANCE
+              (SUPER_ADMIN, BRANCH_MANAGER, SUPERVISOR)
           ================================================= */}
 
-          <button
-            type="button"
-            onClick={() =>
-              setAttendanceOpen(!attendanceOpen)
-            }
-            className={`
-              mb-1 flex w-full items-center justify-between
-              rounded-lg px-4 py-3
-              text-left text-sm font-medium
-              transition
-              ${
-                attendanceActive
-                  ? "bg-[#C51F32] text-white shadow-sm"
-                  : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-              }
-            `}
+          <RoleComponent
+            allowedRoles={[
+              ROLES.SUPER_ADMIN,
+              ROLES.BRANCH_MANAGER,
+              ROLES.SUPERVISOR,
+            ]}
           >
+            <button
+              type="button"
+              onClick={() => setAttendanceOpen(!attendanceOpen)}
+              className={`
+                mb-1 flex w-full items-center justify-between
+                rounded-lg px-4 py-3
+                text-left text-sm font-medium
+                transition
+                ${
+                  attendanceActive
+                    ? "bg-[#C51F32] text-white shadow-sm"
+                    : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                }
+              `}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <CalendarCheck size={19} className="shrink-0" />
 
-            <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span className="flex-1 text-left">Attendance</span>
+              </div>
 
-              <CalendarCheck
-                size={19}
-                className="shrink-0"
+              <ChevronDown
+                size={17}
+                className={`ml-2 shrink-0 transition-transform duration-200 ${
+                  attendanceOpen ? "rotate-180" : ""
+                }`}
               />
+            </button>
 
-              <span className="flex-1 text-left">
-                Attendance
-              </span>
+            {/* =========================
+                ATTENDANCE SUB MENU
+            ========================= */}
 
+            <div
+              className={`
+                overflow-hidden transition-all duration-200
+                ${
+                  attendanceOpen
+                    ? "max-h-60 opacity-100"
+                    : "max-h-0 opacity-0"
+                }
+              `}
+            >
+              <div className="ml-5 border-l border-gray-200 pl-3">
+                {/* Overview */}
+
+                <NavLink
+                  to="/attendance"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <CalendarCheck size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">Overview</span>
+                </NavLink>
+
+                {/* Regularization */}
+
+                <NavLink
+                  to="/attendance/regularization"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <ClipboardCheck size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">Regularization</span>
+                </NavLink>
+
+                {/* Geo-Fencing */}
+
+                <NavLink
+                  to="/attendance/geofence"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <MapPin size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">Geo-Fencing</span>
+                </NavLink>
+
+                {/* Real-Time Attendance */}
+
+                <NavLink
+                  to="/attendance/realtime"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <Clock size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">Real-Time Attendance</span>
+                </NavLink>
+              </div>
             </div>
-
-            <ChevronDown
-              size={17}
-              className={`ml-2 shrink-0 transition-transform duration-200 ${
-                attendanceOpen ? "rotate-180" : ""
-              }`}
-            />
-
-          </button>
-
-
-          {/* =========================
-              ATTENDANCE SUB MENU
-          ========================= */}
-
-          <div
-            className={`
-              overflow-hidden transition-all duration-200
-              ${
-                attendanceOpen
-                  ? "max-h-60 opacity-100"
-                  : "max-h-0 opacity-0"
-              }
-            `}
-          >
-
-            <div className="ml-5 border-l border-gray-200 pl-3">
-
-              {/* Overview */}
-
-              <NavLink
-                to="/attendance"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    mb-1 flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
-                }
-              >
-
-                <CalendarCheck
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Overview
-                </span>
-
-              </NavLink>
-
-
-              {/* Regularization */}
-
-              <NavLink
-                to="/attendance/regularization"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    mb-1 flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
-                }
-              >
-
-                <ClipboardCheck
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Regularization
-                </span>
-
-              </NavLink>
-
-
-              {/* Geo-Fencing */}
-
-              <NavLink
-                to="/attendance/geofence"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    mb-1 flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
-                }
-              >
-
-                <MapPin
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Geo-Fencing
-                </span>
-
-              </NavLink>
-
-
-              {/* Real-Time Attendance */}
-
-              <NavLink
-                to="/attendance/realtime"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
-                }
-              >
-
-                <Clock
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Real-Time Attendance
-                </span>
-
-              </NavLink>
-
-            </div>
-
-          </div>
-
+          </RoleComponent>
 
           {/* =================================================
               BRANCH & VENUE MANAGEMENT
+              (SUPER_ADMIN, BRANCH_MANAGER)
           ================================================= */}
 
-          <button
-            type="button"
-            onClick={() =>
-              setBranchVenueOpen(!branchVenueOpen)
-            }
-            className={`
-              mt-2 mb-1 flex w-full items-center justify-between
-              rounded-lg px-4 py-3
-              text-left text-sm font-medium
-              transition
-              ${
-                branchVenueActive
-                  ? "bg-[#C51F32] text-white shadow-sm"
-                  : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-              }
-            `}
+          <RoleComponent
+            allowedRoles={[ROLES.SUPER_ADMIN, ROLES.BRANCH_MANAGER]}
           >
+            <button
+              type="button"
+              onClick={() => setBranchVenueOpen(!branchVenueOpen)}
+              className={`
+                mt-2 mb-1 flex w-full items-center justify-between
+                rounded-lg px-4 py-3
+                text-left text-sm font-medium
+                transition
+                ${
+                  branchVenueActive
+                    ? "bg-[#C51F32] text-white shadow-sm"
+                    : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                }
+              `}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <MapPinned size={19} className="shrink-0" />
 
-            <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span className="flex-1 text-left">
+                  Branch & Venue Management
+                </span>
+              </div>
 
-              <MapPinned
-                size={19}
-                className="shrink-0"
+              <ChevronDown
+                size={17}
+                className={`ml-2 shrink-0 transition-transform duration-200 ${
+                  branchVenueOpen ? "rotate-180" : ""
+                }`}
               />
+            </button>
 
-              <span className="flex-1 text-left">
-                Branch & Venue Management
-              </span>
+            {/* =========================
+                BRANCH & VENUE SUB MENU
+            ========================= */}
 
-            </div>
-
-            <ChevronDown
-              size={17}
-              className={`ml-2 shrink-0 transition-transform duration-200 ${
-                branchVenueOpen ? "rotate-180" : ""
-              }`}
-            />
-
-          </button>
-
-
-          {/* =========================
-              BRANCH & VENUE SUB MENU
-          ========================= */}
-
-          <div
-            className={`
-              overflow-hidden transition-all duration-200
-              ${
-                branchVenueOpen
-                  ? "max-h-40 opacity-100"
-                  : "max-h-0 opacity-0"
-              }
-            `}
-          >
-
-            <div className="ml-5 border-l border-gray-200 pl-3">
-
-              {/* Branches */}
-
-              <NavLink
-                to="/branches"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    mb-1 flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
+            <div
+              className={`
+                overflow-hidden transition-all duration-200
+                ${
+                  branchVenueOpen
+                    ? "max-h-40 opacity-100"
+                    : "max-h-0 opacity-0"
                 }
-              >
+              `}
+            >
+              <div className="ml-5 border-l border-gray-200 pl-3">
+                {/* Branches */}
 
-                <MapPin
-                  size={16}
-                  className="shrink-0"
-                />
+                <NavLink
+                  to="/branches"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <MapPin size={16} className="shrink-0" />
 
-                <span className="flex-1 text-left">
-                  Branches
-                </span>
+                  <span className="flex-1 text-left">Branches</span>
+                </NavLink>
 
-              </NavLink>
+                {/* Events */}
 
+                <NavLink
+                  to="/events"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <CalendarDays size={16} className="shrink-0" />
 
-              {/* Events */}
-
-              <NavLink
-                to="/events"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
-                }
-              >
-
-                <CalendarDays
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Events
-                </span>
-
-              </NavLink>
-
+                  <span className="flex-1 text-left">Events</span>
+                </NavLink>
+              </div>
             </div>
-
-          </div>
-
+          </RoleComponent>
 
           {/* =================================================
               UNIFORM & STOCK MANAGEMENT
@@ -668,9 +545,7 @@ function Sidebar({ isOpen, onClose }) {
 
           <button
             type="button"
-            onClick={() =>
-              setUniformStockOpen(!uniformStockOpen)
-            }
+            onClick={() => setUniformStockOpen(!uniformStockOpen)}
             className={`
               mt-2 mb-1 flex w-full items-center justify-between
               rounded-lg px-4 py-3
@@ -683,18 +558,12 @@ function Sidebar({ isOpen, onClose }) {
               }
             `}
           >
-
             <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
-
-              <Package
-                size={19}
-                className="shrink-0"
-              />
+              <Package size={19} className="shrink-0" />
 
               <span className="flex-1 text-left">
                 Uniform & Stock Management
               </span>
-
             </div>
 
             <ChevronDown
@@ -703,9 +572,7 @@ function Sidebar({ isOpen, onClose }) {
                 uniformStockOpen ? "rotate-180" : ""
               }`}
             />
-
           </button>
-
 
           {/* =========================
               UNIFORM & STOCK SUB MENU
@@ -721,9 +588,7 @@ function Sidebar({ isOpen, onClose }) {
               }
             `}
           >
-
             <div className="ml-5 border-l border-gray-200 pl-3">
-
               {/* Stock Management */}
 
               <NavLink
@@ -742,24 +607,16 @@ function Sidebar({ isOpen, onClose }) {
                   `
                 }
               >
+                <Package size={16} className="shrink-0" />
 
-                <Package
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Stock Management
-                </span>
-
+                <span className="flex-1 text-left">Stock Management</span>
               </NavLink>
-
 
               {/* Uniform Issue */}
 
               <NavLink
                 to="/uniform-stock/issue"
-                onClick={handleNavClick}
+                onClick={onClose}
                 className={({ isActive }) =>
                   `
                     mb-1 flex items-center gap-2
@@ -773,18 +630,10 @@ function Sidebar({ isOpen, onClose }) {
                   `
                 }
               >
+                <PackagePlus size={16} className="shrink-0" />
 
-                <PackagePlus
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Uniform Issue
-                </span>
-
+                <span className="flex-1 text-left">Uniform Issue</span>
               </NavLink>
-
 
               {/* Uniform Return */}
 
@@ -804,18 +653,10 @@ function Sidebar({ isOpen, onClose }) {
                   `
                 }
               >
+                <RotateCcw size={16} className="shrink-0" />
 
-                <RotateCcw
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Uniform Return
-                </span>
-
+                <span className="flex-1 text-left">Uniform Return</span>
               </NavLink>
-
 
               {/* Uniform Recovery */}
 
@@ -835,266 +676,385 @@ function Sidebar({ isOpen, onClose }) {
                   `
                 }
               >
+                <Receipt size={16} className="shrink-0" />
 
-                <Receipt
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Uniform Recovery
-                </span>
-
+                <span className="flex-1 text-left">Uniform Recovery</span>
               </NavLink>
-
             </div>
-
           </div>
-
 
           {/* =================================================
               PAYROLL MANAGEMENT
+              (SUPER_ADMIN, PAYROLL_EXECUTIVE)
           ================================================= */}
 
-          <button
-            type="button"
-            onClick={() =>
-              setPayrollOpen(!payrollOpen)
-            }
-            className={`
-              mt-2 mb-1 flex w-full items-center justify-between
-              rounded-lg px-4 py-3
-              text-left text-sm font-medium
-              transition
-              ${
-                payrollActive
-                  ? "bg-[#C51F32] text-white shadow-sm"
-                  : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-              }
-            `}
+          <RoleComponent
+            allowedRoles={[ROLES.SUPER_ADMIN, ROLES.PAYROLL_EXECUTIVE]}
           >
+            <button
+              type="button"
+              onClick={() => setPayrollOpen(!payrollOpen)}
+              className={`
+                mt-2 mb-1 flex w-full items-center justify-between
+                rounded-lg px-4 py-3
+                text-left text-sm font-medium
+                transition
+                ${
+                  payrollActive
+                    ? "bg-[#C51F32] text-white shadow-sm"
+                    : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                }
+              `}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <WalletCards size={19} className="shrink-0" />
 
-            <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span className="flex-1 text-left">Payroll</span>
+              </div>
 
-              <WalletCards
-                size={19}
-                className="shrink-0"
+              <ChevronDown
+                size={17}
+                className={`ml-2 shrink-0 transition-transform duration-200 ${
+                  payrollOpen ? "rotate-180" : ""
+                }`}
               />
+            </button>
 
-              <span className="flex-1 text-left">
-                Payroll
-              </span>
+            {/* =========================
+                PAYROLL SUB MENU
+            ========================= */}
 
+            <div
+              className={`
+                overflow-hidden transition-all duration-200
+                ${payrollOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}
+              `}
+            >
+              <div className="ml-5 border-l border-gray-200 pl-3">
+                {/* Payroll Dashboard */}
+
+                <NavLink
+                  to="/payroll"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <LayoutDashboard size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">Payroll Dashboard</span>
+                </NavLink>
+
+                {/* Payroll Processing */}
+
+                <NavLink
+                  to="/payroll/processing"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <Calculator size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">Payroll Processing</span>
+                </NavLink>
+
+                {/* Salary Deductions */}
+
+                <NavLink
+                  to="/payroll/deductions"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <MinusCircle size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">Salary Deductions</span>
+                </NavLink>
+
+                {/* PF & ESI */}
+
+                <NavLink
+                  to="/payroll/statutory"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <Landmark size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">PF & ESI</span>
+                </NavLink>
+
+                {/* Payroll Reports */}
+
+                <NavLink
+                  to="/payroll/reports"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <FileText size={16} className="shrink-0" />
+
+                  <span className="flex-1 text-left">Payroll Reports</span>
+                </NavLink>
+              </div>
             </div>
+          </RoleComponent>
 
-            <ChevronDown
-              size={17}
-              className={`ml-2 shrink-0 transition-transform duration-200 ${
-                payrollOpen ? "rotate-180" : ""
-              }`}
-            />
+          {/* =================================================
+              CLIENT PORTAL
+              (SUPER_ADMIN, CLIENT)
+          ================================================= */}
 
-          </button>
-
-
-          {/* =========================
-              PAYROLL SUB MENU
-          ========================= */}
-
-          <div
-            className={`
-              overflow-hidden transition-all duration-200
-              ${
-                payrollOpen
-                  ? "max-h-96 opacity-100"
-                  : "max-h-0 opacity-0"
-              }
-            `}
-          >
-
-            <div className="ml-5 border-l border-gray-200 pl-3">
-
-              {/* Payroll Dashboard */}
-
-              <NavLink
-                to="/payroll"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    mb-1 flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
+          <RoleComponent allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}>
+            <button
+              type="button"
+              onClick={() => setClientPortalOpen(!clientPortalOpen)}
+              className={`
+                mt-2 mb-1 flex w-full items-center justify-between
+                rounded-lg px-4 py-3
+                text-left text-sm font-medium
+                transition
+                ${
+                  clientPortalActive
+                    ? "bg-[#C51F32] text-white shadow-sm"
+                    : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
                 }
-              >
+              `}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <Users size={19} className="shrink-0" />
 
-                <LayoutDashboard
-                  size={16}
-                  className="shrink-0"
-                />
+                <span className="flex-1 text-left">Client Portal</span>
+              </div>
 
-                <span className="flex-1 text-left">
-                  Payroll Dashboard
-                </span>
+              <ChevronDown
+                size={17}
+                className={`ml-2 shrink-0 transition-transform duration-200 ${
+                  clientPortalOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
-              </NavLink>
+            {/* =========================
+                CLIENT PORTAL SUB MENU
+            ========================= */}
 
-
-              {/* Payroll Processing */}
-
-              <NavLink
-                to="/payroll/processing"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    mb-1 flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
+            <div
+              className={`
+                overflow-hidden transition-all duration-200
+                ${
+                  clientPortalOpen
+                    ? "max-h-96 opacity-100"
+                    : "max-h-0 opacity-0"
                 }
-              >
+              `}
+            >
+              <div className="ml-5 border-l border-gray-200 pl-3">
+                {/* Dashboard */}
 
-                <Calculator
-                  size={16}
-                  className="shrink-0"
-                />
+                <NavLink
+                  to="/client"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <LayoutDashboard size={16} className="shrink-0" />
 
-                <span className="flex-1 text-left">
-                  Payroll Processing
-                </span>
+                  <span className="flex-1 text-left">Dashboard</span>
+                </NavLink>
 
-              </NavLink>
+                {/* Deployed Employees */}
 
+                <NavLink
+                  to="/client/employees"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <Users size={16} className="shrink-0" />
 
-              {/* Salary Deductions */}
+                  <span className="flex-1 text-left">Deployed Employees</span>
+                </NavLink>
 
-              <NavLink
-                to="/payroll/deductions"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    mb-1 flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
-                }
-              >
+                {/* Attendance Verification */}
 
-                <MinusCircle
-                  size={16}
-                  className="shrink-0"
-                />
+                <NavLink
+                  to="/client/attendance"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <ClipboardCheck size={16} className="shrink-0" />
 
-                <span className="flex-1 text-left">
-                  Salary Deductions
-                </span>
+                  <span className="flex-1 text-left">
+                    Attendance Verification
+                  </span>
+                </NavLink>
 
-              </NavLink>
+                {/* Attendance Approval */}
 
+                <NavLink
+                  to="/client/approval"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <CheckCircle2 size={16} className="shrink-0" />
 
-              {/* PF & ESI */}
+                  <span className="flex-1 text-left">Attendance Approval</span>
+                </NavLink>
 
-              <NavLink
-                to="/payroll/statutory"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    mb-1 flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
-                }
-              >
+                {/* Attendance Reports */}
 
-                <Landmark
-                  size={16}
-                  className="shrink-0"
-                />
+                <NavLink
+                  to="/client/reports"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <FileText size={16} className="shrink-0" />
 
-                <span className="flex-1 text-left">
-                  PF & ESI
-                </span>
+                  <span className="flex-1 text-left">Attendance Reports</span>
+                </NavLink>
 
-              </NavLink>
+                {/* Deployment History */}
 
+                <NavLink
+                  to="/client/history"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <History size={16} className="shrink-0" />
 
-              {/* Payroll Reports */}
-
-              <NavLink
-                to="/payroll/reports"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                    flex items-center gap-2
-                    rounded-lg px-3 py-2.5
-                    text-left text-sm transition
-                    ${
-                      isActive
-                        ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                        : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                    }
-                  `
-                }
-              >
-
-                <FileText
-                  size={16}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Payroll Reports
-                </span>
-
-              </NavLink>
-
+                  <span className="flex-1 text-left">Deployment History</span>
+                </NavLink>
+              </div>
             </div>
-
-          </div>
-
+          </RoleComponent>
         </nav>
-
 
         {/* =========================
             BOTTOM
         ========================= */}
 
         <div className="border-t border-gray-200 p-4">
+          <p className="text-xs font-medium text-[#C51F32]">4U Solutions</p>
 
-          <p className="text-xs font-medium text-[#C51F32]">
-            4U Solutions
-          </p>
-
-          <p className="mt-1 text-xs text-gray-500">
-            HR Management System
-          </p>
-
+          <p className="mt-1 text-xs text-gray-500">HR Management System</p>
         </div>
-
       </aside>
     </>
   );
 }
 
 export default Sidebar;
-

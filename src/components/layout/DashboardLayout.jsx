@@ -17,7 +17,7 @@ function DashboardLayout({ children }) {
       <div className="lg:pl-64">
         {/* Topbar */}
         <Topbar
-          onMenuClick={() => setSidebarOpen(true)} 
+          onMenuClick={() => setSidebarOpen(true)}  
         />
 
         {/* Page Content */}
