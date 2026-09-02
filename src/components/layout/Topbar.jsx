@@ -1,11 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Menu, Bell, ChevronDown, User, LogOut, Clock } from "lucide-react";
+import {
+  Menu,
+  Bell,
+  ChevronDown,
+  User,
+  LogOut,
+  Clock,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 function Topbar({ onMenuClick }) {
   const navigate = useNavigate();
   const [currentTime, setCurrentTime] = useState(new Date());
+
+  // =========================
+  // CLOCK
+  // =========================
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -21,14 +32,36 @@ function Topbar({ onMenuClick }) {
     hour12: true,
   });
 
-  // Get selected role from localStorage
-  const role = localStorage.getItem("role") || "Super Admin";
+  // =========================
+  // GET LOGGED-IN USER ROLE
+  // =========================
 
-  // Convert role value into readable text
+  const getAuthData = () => {
+    try {
+      return JSON.parse(localStorage.getItem("auth") || "{}");
+    } catch (error) {
+      console.error("Invalid authentication data:", error);
+      return {};
+    }
+  };
+
+  const authData = getAuthData();
+
+  // Role is stored inside:
+  // auth -> user -> role
+  const role = authData?.user?.role || "SUPER_ADMIN";
+
+  // Convert:
+  // SUPER_ADMIN -> Super Admin
+  // HR_EXECUTIVE -> Hr Executive
+  // BRANCH_MANAGER -> Branch Manager
   const formattedRole = role
     .toLowerCase()
     .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map(
+      (word) =>
+        word.charAt(0).toUpperCase() + word.slice(1)
+    )
     .join(" ");
 
   // First letter of role
@@ -39,8 +72,8 @@ function Topbar({ onMenuClick }) {
   // =========================
 
   const performLogout = () => {
+    // Remove authentication data
     localStorage.removeItem("auth");
-    localStorage.removeItem("role");
 
     toast.success("Logged out successfully");
 
@@ -83,9 +116,13 @@ function Topbar({ onMenuClick }) {
       ),
       {
         duration: 6000,
-      },
+      }
     );
   };
+
+  // =========================
+  // UI
+  // =========================
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E5E5E5] bg-white px-4 sm:px-6">
@@ -157,10 +194,15 @@ function Topbar({ onMenuClick }) {
                 {formattedRole}
               </p>
 
-              <p className="text-xs text-[#777]">Role</p>
+              <p className="text-xs text-[#777]">
+                Role
+              </p>
             </div>
 
-            <ChevronDown size={16} className="hidden text-[#777] sm:block" />
+            <ChevronDown
+              size={16}
+              className="hidden text-[#777] sm:block"
+            />
           </button>
 
           {/* Profile Dropdown */}

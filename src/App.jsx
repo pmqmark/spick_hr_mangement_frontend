@@ -42,6 +42,17 @@ import StockManagement from "./pages/uniform-stock/StockManagement";
 import UniformRecovery from "./pages/uniform-stock/UniformRecovery";
 import UniformReturn from "./pages/uniform-stock/UniformReturn";
 
+//Reports
+// Reports
+import Reports from "./pages/reports/Reports";
+import EmployeeReports from "./pages/reports/EmployeeReports";
+import AttendanceReports from "./pages/reports/AttendanceReports";
+import DeploymentReports from "./pages/reports/DeploymentReports";
+import PayrollReports from "./pages/reports/PayrollReports";
+import StatutoryReports from "./pages/reports/StatutoryReports";
+import ClientReports from "./pages/reports/ClientReports";
+import UniformReports from "./pages/reports/UniformReports";
+
 // Page Not Found
 import PNF from "./pages/PNF";
 
@@ -50,7 +61,6 @@ import ClientPortal from "./pages/ClientPortal";
 import ClientEmployees from "./components/client_portal/ClientEmployees";
 import ClientAttendance from "./components/client_portal/ClientAttendance";
 import ClientApproval from "./components/client_portal/ClientApproval";
-import ClientReports from "./components/client_portal/ClientReports";
 import ClientHistory from "./components/client_portal/ClientHistory";
 import ScrollToTop from "./components/common/ScrollOnTop";
 
@@ -68,10 +78,8 @@ function App() {
         <Routes>
           {/* Root */}
           <Route path="/" element={<Navigate to="/login" replace />} />
-
           {/* Authentication */}
           <Route path="/login" element={<Login />} />
-
           {/* Dashboard */}
           <Route
             path="/dashboard"
@@ -92,7 +100,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           {/* Attendance */}
           <Route
             path="/attendance"
@@ -108,11 +115,9 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           {/* =================================================
               EMPLOYEE MANAGEMENT
           ================================================= */}
-
           <Route
             path="/employees"
             element={
@@ -123,7 +128,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/employees/add"
             element={
@@ -134,7 +138,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/employees/:id"
             element={
@@ -149,7 +152,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/employees/:id/edit"
             element={
@@ -160,7 +162,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/employees/documents"
             element={
@@ -171,7 +172,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/employees/withdrawals"
             element={
@@ -182,11 +182,9 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           {/* =================================================
               BRANCH / VENUE MANAGEMENT
           ================================================= */}
-
           <Route
             path="/branches"
             element={
@@ -197,7 +195,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/branches/add"
             element={
@@ -208,7 +205,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/branches/:id"
             element={
@@ -219,7 +215,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/branches/:id/edit"
             element={
@@ -230,9 +225,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           {/* Events */}
-
           <Route
             path="/events"
             element={
@@ -243,7 +236,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/events/add"
             element={
@@ -254,7 +246,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/events/:id"
             element={
@@ -265,7 +256,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/events/:id/edit"
             element={
@@ -276,11 +266,9 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           {/* =================================================
               ATTENDANCE MANAGEMENT
           ================================================= */}
-
           <Route
             path="/attendance/regularization"
             element={
@@ -295,7 +283,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/attendance/geofence"
             element={
@@ -310,7 +297,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/attendance/realtime"
             element={
@@ -325,11 +311,9 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           {/* =================================================
               PAYROLL
           ================================================= */}
-
           <Route
             path="/payroll"
             element={
@@ -340,7 +324,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/payroll/processing"
             element={
@@ -351,7 +334,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/payroll/deductions"
             element={
@@ -362,7 +344,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/payroll/statutory"
             element={
@@ -373,154 +354,237 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           {/* =================================================
               UNIFORM & STOCK MANAGEMENT
           ================================================= */}
-
           <Route
             path="/uniform-stock"
             element={
               <ProtectedRoute
-                allowedRoles={[
-                  ROLES.SUPER_ADMIN,
-                  ROLES.STORE_MANAGER,
-                ]}
+                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER]}
               >
                 <StockManagement />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/uniform-stock/add"
             element={
               <ProtectedRoute
-                allowedRoles={[
-                  ROLES.SUPER_ADMIN,
-                  ROLES.STORE_MANAGER,
-                ]}
+                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER]}
               >
                 <AddStock />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/uniform-stock/issue"
             element={
               <ProtectedRoute
-                allowedRoles={[
-                  ROLES.SUPER_ADMIN,
-                  ROLES.STORE_MANAGER,
-                ]}
+                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER]}
               >
                 <UniformIssue />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/uniform-stock/recovery"
             element={
               <ProtectedRoute
-                allowedRoles={[
-                  ROLES.SUPER_ADMIN,
-                  ROLES.STORE_MANAGER,
-                ]}
+                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER]}
               >
                 <UniformRecovery />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/uniform-stock/return"
             element={
               <ProtectedRoute
-                allowedRoles={[
-                  ROLES.SUPER_ADMIN,
-                  ROLES.STORE_MANAGER,
-                ]}
+                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER]}
               >
                 <UniformReturn />
               </ProtectedRoute>
             }
           />
-
           {/* =================================================
               CLIENT PORTAL
           ================================================= */}
-
           <Route
             path="/client"
             element={
-              <ProtectedRoute
-                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}
-              >
+              <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}>
                 <ClientPortal />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/client/employees"
             element={
-              <ProtectedRoute
-                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}
-              >
+              <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}>
                 <ClientEmployees />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/client/attendance"
             element={
-              <ProtectedRoute
-                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}
-              >
+              <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}>
                 <ClientAttendance />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/client/approval"
             element={
-              <ProtectedRoute
-                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}
-              >
+              <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}>
                 <ClientApproval />
               </ProtectedRoute>
             }
           />
-
-          <Route
-            path="/client/reports"
-            element={
-              <ProtectedRoute
-                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}
-              >
-                <ClientReports />
-              </ProtectedRoute>
-            }
-          />
-
           <Route
             path="/client/history"
             element={
-              <ProtectedRoute
-                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}
-              >
+              <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN, ROLES.CLIENT]}>
                 <ClientHistory />
               </ProtectedRoute>
             }
           />
+          {/* Reports & Analytics */}
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute
+                allowedRoles={[
+                  ROLES.SUPER_ADMIN,
+                  ROLES.BRANCH_MANAGER,
+                  ROLES.SUPERVISOR,
+                  ROLES.HR_EXECUTIVE,
+                  ROLES.PAYROLL_EXECUTIVE,
+                  ROLES.STORE_MANAGER,
+                  ROLES.CLIENT,
+                ]}
+              >
+                <Reports />
+              </ProtectedRoute>
+            }
+          />
+        
+          <Route
+            path="/reports/employees"
+            element={
+              <ProtectedRoute
+                allowedRoles={[
+                  ROLES.SUPER_ADMIN,
+                  ROLES.BRANCH_MANAGER,
+                  ROLES.HR_EXECUTIVE,
+                ]}
+              >
+                <EmployeeReports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports/attendance"
+            element={
+              <ProtectedRoute
+                allowedRoles={[
+                  ROLES.SUPER_ADMIN,
+                  ROLES.BRANCH_MANAGER,
+                  ROLES.SUPERVISOR,
+                  ROLES.CLIENT,
+                ]}
+              >
+                <AttendanceReports />
+              </ProtectedRoute>
+            }
+          />{" "}
+          <Route
+            path="/reports/employees"
+            element={
+              <ProtectedRoute
+                allowedRoles={[
+                  ROLES.SUPER_ADMIN,
+                  ROLES.BRANCH_MANAGER,
+                  ROLES.HR_EXECUTIVE,
+                ]}
+              >
+                <EmployeeReports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports/deployment"
+            element={
+              <ProtectedRoute
+                allowedRoles={[
+                  ROLES.SUPER_ADMIN,
+                  ROLES.BRANCH_MANAGER,
+                  ROLES.SUPERVISOR,
+                  ROLES.CLIENT,
+                ]}
+              >
+                <DeploymentReports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+  path="/reports/payroll"
+  element={
+    <ProtectedRoute
+      allowedRoles={[
+        ROLES.SUPER_ADMIN,
+        ROLES.PAYROLL_EXECUTIVE,
+      ]}
+    >
+      <PayrollReports />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/reports/statutory"
+  element={
+    <ProtectedRoute
+      allowedRoles={[
+        ROLES.SUPER_ADMIN,
+        ROLES.PAYROLL_EXECUTIVE,
+      ]}
+    >
+      <StatutoryReports />
+    </ProtectedRoute>
+  }
+/>
 
+<Route
+  path="/reports/client"
+  element={
+    <ProtectedRoute
+      allowedRoles={[
+        ROLES.SUPER_ADMIN,
+        ROLES.BRANCH_MANAGER,
+        ROLES.CLIENT,
+      ]}
+    >
+      <ClientReports />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/reports/uniform"
+  element={
+    <ProtectedRoute
+      allowedRoles={[
+        ROLES.SUPER_ADMIN,
+        ROLES.STORE_MANAGER,
+      ]}
+    >
+      <UniformReports />
+    </ProtectedRoute>
+  }
+/>
           {/* Page Not Found */}
           <Route path="/pnf" element={<PNF />} />
-
           {/* Catch-all */}
           <Route path="*" element={<Navigate to="/pnf" replace />} />
         </Routes>
