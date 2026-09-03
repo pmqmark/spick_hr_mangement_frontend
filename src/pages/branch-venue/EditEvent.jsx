@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -16,92 +16,120 @@ import {
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
 
-// =====================================================
-// TEMPORARY EVENT DATA
-// Later this will come from the backend API
-// =====================================================
-
-const events = [
-  {
-    id: 1,
-    eventName: "Annual Corporate Meeting",
-    eventCode: "EVT-KOC-001",
-    client: "ABC Corporation",
-    venue: "Grand Hyatt Kochi",
-    branch: "Kochi",
-    eventDate: "2026-09-05",
-    startTime: "09:00",
-    endTime: "17:00",
-    supervisor: "Suresh Kumar",
-    employees: "12",
-    eventDetails:
-      "Security deployment for annual corporate meeting.",
-  },
-  {
-    id: 2,
-    eventName: "Product Launch Event",
-    eventCode: "EVT-KOC-002",
-    client: "XYZ Industries",
-    venue: "Lulu Convention Centre",
-    branch: "Kochi",
-    eventDate: "2026-09-12",
-    startTime: "10:00",
-    endTime: "18:00",
-    supervisor: "Rajesh Menon",
-    employees: "15",
-    eventDetails:
-      "Security arrangements for product launch.",
-  },
-  {
-    id: 3,
-    eventName: "Business Conference",
-    eventCode: "EVT-CLT-001",
-    client: "Global Solutions",
-    venue: "Calicut Trade Centre",
-    branch: "Calicut",
-    eventDate: "2026-09-18",
-    startTime: "08:30",
-    endTime: "16:30",
-    supervisor: "Vishnu Raj",
-    employees: "10",
-    eventDetails:
-      "Conference security and entry management.",
-  },
-];
-
-// =====================================================
-// COMPONENT
-// =====================================================
+import {
+  branches,
+  shifts,
+  supervisors,
+  getEvents,
+  saveEvents,
+  formatTime,
+} from "../../data/eventData";
 
 function EditEvent() {
   const navigate = useNavigate();
   const { id } = useParams();
 
+  const eventId = Number(id);
+
+  const events = getEvents();
+
   const event = events.find(
-    (item) => item.id === Number(id)
+    (item) => item.id === eventId
   );
 
-  // =====================================================
-  // FORM DATA
-  // =====================================================
-
-  const [formData, setFormData] = useState(
-    event || {
-      eventName: "",
-      eventCode: "",
-      client: "",
-      venue: "",
-      branch: "",
-      eventDate: "",
-      startTime: "",
-      endTime: "",
-      supervisor: "",
-      employees: "",
-      eventDetails: "",
+  const [formData, setFormData] = useState(() => {
+    if (!event) {
+      return {
+        eventName: "",
+        code: "",
+        client: "",
+        venue: "",
+        branch: "",
+        eventDate: "",
+        startTime: "",
+        endTime: "",
+        shift: "",
+        supervisor: "",
+        employees: "",
+        eventDetails: "",
+      };
     }
-  );
+
+    return {
+      eventName: event.name || "",
+      code: event.code || "",
+      client: event.client || "",
+      venue: event.venue || "",
+      branch: event.branch || "",
+      eventDate: event.date || "",
+      startTime: convertTimeTo24Hour(
+        event.startTime
+      ),
+      endTime: convertTimeTo24Hour(
+        event.endTime
+      ),
+      shift: event.shift || "",
+      supervisor: event.supervisor || "",
+      employees:
+        event.employees?.toString() || "",
+      eventDetails: event.description || "",
+    };
+  });
 
   const [errors, setErrors] = useState({});
+
+  // =====================================================
+  // TIME CONVERTER
+  // =====================================================
+
+  function convertTimeTo24Hour(time) {
+    if (!time) return "";
+
+    if (/^\d{2}:\d{2}$/.test(time)) {
+      return time;
+    }
+
+    const match = time.match(
+      /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+    );
+
+    if (!match) {
+      return "";
+    }
+
+    let hours = Number(match[1]);
+    const minutes = match[2];
+    const period = match[3].toUpperCase();
+
+    if (period === "PM" && hours !== 12) {
+      hours += 12;
+    }
+
+    if (period === "AM" && hours === 12) {
+      hours = 0;
+    }
+
+    return `${String(hours).padStart(
+      2,
+      "0"
+    )}:${minutes}`;
+  }
+
+  // =====================================================
+  // FILTER SUPERVISORS
+  // =====================================================
+
+  const filteredSupervisors = useMemo(() => {
+    if (!formData.branch || !formData.shift) {
+      return [];
+    }
+
+    return supervisors.filter(
+      (supervisor) =>
+        supervisor.branch === formData.branch &&
+        supervisor.shift === formData.shift
+    );
+  }, [formData.branch, formData.shift]);
 
   // =====================================================
   // EVENT NOT FOUND
@@ -110,11 +138,8 @@ function EditEvent() {
   if (!event) {
     return (
       <DashboardLayout>
-
         <div className="flex min-h-[60vh] items-center justify-center">
-
           <div className="text-center">
-
             <CalendarDays
               size={48}
               className="mx-auto mb-4 text-gray-300"
@@ -125,7 +150,8 @@ function EditEvent() {
             </h2>
 
             <p className="mt-2 text-sm text-gray-500">
-              The event you are trying to edit does not exist.
+              The event you are trying to edit
+              does not exist.
             </p>
 
             <button
@@ -135,11 +161,8 @@ function EditEvent() {
             >
               Back to Events
             </button>
-
           </div>
-
         </div>
-
       </DashboardLayout>
     );
   }
@@ -151,10 +174,24 @@ function EditEvent() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    if (name === "branch") {
+      setFormData((previous) => ({
+        ...previous,
+        branch: value,
+        supervisor: "",
+      }));
+    } else if (name === "shift") {
+      setFormData((previous) => ({
+        ...previous,
+        shift: value,
+        supervisor: "",
+      }));
+    } else {
+      setFormData((previous) => ({
+        ...previous,
+        [name]: value,
+      }));
+    }
 
     setErrors((previous) => ({
       ...previous,
@@ -170,11 +207,8 @@ function EditEvent() {
     const newErrors = {};
 
     if (!formData.eventName.trim()) {
-      newErrors.eventName = "Event name is required";
-    }
-
-    if (!formData.eventCode.trim()) {
-      newErrors.eventCode = "Event code is required";
+      newErrors.eventName =
+        "Event name is required";
     }
 
     if (!formData.client.trim()) {
@@ -185,20 +219,23 @@ function EditEvent() {
       newErrors.venue = "Venue is required";
     }
 
-    if (!formData.branch.trim()) {
+    if (!formData.branch) {
       newErrors.branch = "Branch is required";
     }
 
     if (!formData.eventDate) {
-      newErrors.eventDate = "Event date is required";
+      newErrors.eventDate =
+        "Event date is required";
     }
 
     if (!formData.startTime) {
-      newErrors.startTime = "Start time is required";
+      newErrors.startTime =
+        "Start time is required";
     }
 
     if (!formData.endTime) {
-      newErrors.endTime = "End time is required";
+      newErrors.endTime =
+        "End time is required";
     }
 
     if (
@@ -210,8 +247,13 @@ function EditEvent() {
         "End time must be later than start time";
     }
 
-    if (!formData.supervisor.trim()) {
-      newErrors.supervisor = "Supervisor is required";
+    if (!formData.shift) {
+      newErrors.shift = "Shift is required";
+    }
+
+    if (!formData.supervisor) {
+      newErrors.supervisor =
+        "Supervisor is required";
     }
 
     if (!formData.employees) {
@@ -238,16 +280,62 @@ function EditEvent() {
       return;
     }
 
-    // Temporary frontend update
-    // Backend API will be connected later
-    console.log("Updated Event:", {
-      id: event.id,
-      ...formData,
-    });
+    const currentEvents = getEvents();
+
+    const updatedEvents = currentEvents.map(
+      (currentEvent) => {
+        if (currentEvent.id !== eventId) {
+          return currentEvent;
+        }
+
+        return {
+          ...currentEvent,
+
+          // Code remains unchanged
+          code: currentEvent.code,
+
+          name: formData.eventName.trim(),
+
+          client: formData.client.trim(),
+
+          venue: formData.venue.trim(),
+
+          branch: formData.branch,
+
+          date: formData.eventDate,
+
+          startTime: formatTime(
+            formData.startTime
+          ),
+
+          endTime: formatTime(
+            formData.endTime
+          ),
+
+          shift: formData.shift,
+
+          supervisor: formData.supervisor,
+
+          employees: Number(formData.employees),
+
+          description:
+            formData.eventDetails.trim(),
+        };
+      }
+    );
+
+    saveEvents(updatedEvents);
+
+    console.log(
+      "Updated Event:",
+      updatedEvents.find(
+        (item) => item.id === eventId
+      )
+    );
 
     alert("Event updated successfully!");
 
-    navigate(`/events/${event.id}`);
+    navigate(`/events/${eventId}`);
   };
 
   // =====================================================
@@ -262,25 +350,23 @@ function EditEvent() {
     }`;
   };
 
-  // =====================================================
-  // RETURN
-  // =====================================================
+  const getSelectClass = (fieldName) => {
+    return `w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm text-[#333333] outline-none transition focus:ring-1 ${
+      errors[fieldName]
+        ? "border-[#C51F32] focus:border-[#C51F32] focus:ring-[#C51F32]"
+        : "border-[#DDDDDD] focus:border-[#C51F32] focus:ring-[#C51F32]"
+    } bg-white`;
+  };
 
   return (
     <DashboardLayout>
-
-      {/* =================================================
-          PAGE HEADER
-      ================================================= */}
+      {/* HEADER */}
 
       <div className="mb-6">
-
-        {/* Back */}
-
         <button
           type="button"
           onClick={() =>
-            navigate(`/events/${event.id}`)
+            navigate(`/events/${eventId}`)
           }
           className="mb-4 flex items-center gap-2 text-sm font-medium text-[#666666] transition hover:text-[#C51F32]"
         >
@@ -288,43 +374,25 @@ function EditEvent() {
           Back to Event Details
         </button>
 
-        <div>
+        <h1 className="text-2xl font-bold text-[#111111]">
+          Edit Event
+        </h1>
 
-          <h1 className="text-2xl font-bold text-[#111111]">
-            Edit Event
-          </h1>
-
-          <p className="mt-1 text-sm text-[#777777]">
-            Update the event information below.
-          </p>
-
-        </div>
-
+        <p className="mt-1 text-sm text-[#777777]">
+          Update the event information below.
+        </p>
       </div>
 
-
-      {/* =================================================
-          FORM CARD
-      ================================================= */}
+      {/* FORM CARD */}
 
       <div className="rounded-xl border border-[#E5E5E5] bg-white shadow-sm">
-
-        {/* =================================================
-            CARD HEADER
-        ================================================= */}
-
         <div className="border-b border-[#EEEEEE] px-5 py-4 sm:px-6">
-
           <div className="flex items-center gap-3">
-
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FDF1F3] text-[#C51F32]">
-
               <CalendarDays size={20} />
-
             </div>
 
             <div>
-
               <h2 className="text-base font-semibold text-[#111111]">
                 Event Information
               </h2>
@@ -332,33 +400,16 @@ function EditEvent() {
               <p className="mt-0.5 text-xs text-[#777777]">
                 Modify the existing event details.
               </p>
-
             </div>
-
           </div>
-
         </div>
 
-
-        {/* =================================================
-            FORM
-        ================================================= */}
-
         <form onSubmit={handleSubmit}>
-
           <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
-
-
-            {/* =================================================
-                EVENT NAME
-            ================================================= */}
+            {/* EVENT NAME */}
 
             <div>
-
-              <label
-                htmlFor="eventName"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Event Name
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -366,22 +417,20 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <CalendarDays
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <input
-                  id="eventName"
                   name="eventName"
                   type="text"
                   value={formData.eventName}
                   onChange={handleChange}
-                  placeholder="Enter event name"
-                  className={getInputClass("eventName")}
+                  className={getInputClass(
+                    "eventName"
+                  )}
                 />
-
               </div>
 
               {errors.eventName && (
@@ -389,66 +438,39 @@ function EditEvent() {
                   {errors.eventName}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                EVENT CODE
-            ================================================= */}
+            {/* EVENT CODE */}
 
             <div>
-
-              <label
-                htmlFor="eventCode"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Event Code
-                <span className="ml-1 text-[#C51F32]">
-                  *
-                </span>
               </label>
 
               <div className="relative">
-
                 <Hash
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <input
-                  id="eventCode"
-                  name="eventCode"
                   type="text"
-                  value={formData.eventCode}
-                  onChange={handleChange}
-                  placeholder="Example: EVT-KOC-001"
-                  className={`${getInputClass(
-                    "eventCode"
-                  )} uppercase`}
+                  value={formData.code}
+                  readOnly
+                  className="w-full cursor-not-allowed rounded-lg border border-[#DDDDDD] bg-[#F8F8F8] py-2.5 pl-10 pr-4 text-sm font-semibold text-[#555555] outline-none"
                 />
-
               </div>
 
-              {errors.eventCode && (
-                <p className="mt-1.5 text-xs text-[#C51F32]">
-                  {errors.eventCode}
-                </p>
-              )}
-
+              <p className="mt-1.5 text-xs text-[#999999]">
+                Event code cannot be manually
+                changed.
+              </p>
             </div>
 
-
-            {/* =================================================
-                CLIENT
-            ================================================= */}
+            {/* CLIENT */}
 
             <div>
-
-              <label
-                htmlFor="client"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Client
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -456,22 +478,20 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <Building2
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <input
-                  id="client"
                   name="client"
                   type="text"
                   value={formData.client}
                   onChange={handleChange}
-                  placeholder="Enter client name"
-                  className={getInputClass("client")}
+                  className={getInputClass(
+                    "client"
+                  )}
                 />
-
               </div>
 
               {errors.client && (
@@ -479,20 +499,12 @@ function EditEvent() {
                   {errors.client}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                VENUE
-            ================================================= */}
+            {/* VENUE */}
 
             <div>
-
-              <label
-                htmlFor="venue"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Venue
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -500,22 +512,20 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <MapPin
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <input
-                  id="venue"
                   name="venue"
                   type="text"
                   value={formData.venue}
                   onChange={handleChange}
-                  placeholder="Enter venue name"
-                  className={getInputClass("venue")}
+                  className={getInputClass(
+                    "venue"
+                  )}
                 />
-
               </div>
 
               {errors.venue && (
@@ -523,20 +533,12 @@ function EditEvent() {
                   {errors.venue}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                BRANCH
-            ================================================= */}
+            {/* BRANCH */}
 
             <div>
-
-              <label
-                htmlFor="branch"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Branch
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -544,44 +546,32 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <Building2
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <select
-                  id="branch"
                   name="branch"
                   value={formData.branch}
                   onChange={handleChange}
-                  className={`${getInputClass(
+                  className={getSelectClass(
                     "branch"
-                  )} bg-white`}
+                  )}
                 >
-
                   <option value="">
                     Select branch
                   </option>
 
-                  <option value="Kochi">
-                    Kochi
-                  </option>
-
-                  <option value="Calicut">
-                    Calicut
-                  </option>
-
-                  <option value="Trivandrum">
-                    Trivandrum
-                  </option>
-
-                  <option value="Kannur">
-                    Kannur
-                  </option>
-
+                  {branches.map((branch) => (
+                    <option
+                      key={branch.name}
+                      value={branch.name}
+                    >
+                      {branch.name}
+                    </option>
+                  ))}
                 </select>
-
               </div>
 
               {errors.branch && (
@@ -589,20 +579,58 @@ function EditEvent() {
                   {errors.branch}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                SUPERVISOR
-            ================================================= */}
+            {/* SHIFT */}
 
             <div>
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
+                Shift
+                <span className="ml-1 text-[#C51F32]">
+                  *
+                </span>
+              </label>
 
-              <label
-                htmlFor="supervisor"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <div className="relative">
+                <Clock
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
+                />
+
+                <select
+                  name="shift"
+                  value={formData.shift}
+                  onChange={handleChange}
+                  className={getSelectClass(
+                    "shift"
+                  )}
+                >
+                  <option value="">
+                    Select shift
+                  </option>
+
+                  {shifts.map((shift) => (
+                    <option
+                      key={shift}
+                      value={shift}
+                    >
+                      {shift}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {errors.shift && (
+                <p className="mt-1.5 text-xs text-[#C51F32]">
+                  {errors.shift}
+                </p>
+              )}
+            </div>
+
+            {/* SUPERVISOR */}
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Supervisor
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -610,24 +638,42 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <User
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
-                <input
-                  id="supervisor"
+                <select
                   name="supervisor"
-                  type="text"
                   value={formData.supervisor}
                   onChange={handleChange}
-                  placeholder="Enter supervisor name"
-                  className={getInputClass(
+                  disabled={
+                    !formData.branch ||
+                    !formData.shift
+                  }
+                  className={`${getSelectClass(
                     "supervisor"
-                  )}
-                />
+                  )} disabled:cursor-not-allowed disabled:bg-[#F8F8F8]`}
+                >
+                  <option value="">
+                    {!formData.branch
+                      ? "Select branch first"
+                      : !formData.shift
+                      ? "Select shift first"
+                      : "Select supervisor"}
+                  </option>
 
+                  {filteredSupervisors.map(
+                    (supervisor) => (
+                      <option
+                        key={supervisor.id}
+                        value={supervisor.name}
+                      >
+                        {supervisor.name}
+                      </option>
+                    )
+                  )}
+                </select>
               </div>
 
               {errors.supervisor && (
@@ -635,20 +681,12 @@ function EditEvent() {
                   {errors.supervisor}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                EVENT DATE
-            ================================================= */}
+            {/* DATE */}
 
             <div>
-
-              <label
-                htmlFor="eventDate"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Event Date
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -656,14 +694,12 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <CalendarDays
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <input
-                  id="eventDate"
                   name="eventDate"
                   type="date"
                   value={formData.eventDate}
@@ -672,7 +708,6 @@ function EditEvent() {
                     "eventDate"
                   )}
                 />
-
               </div>
 
               {errors.eventDate && (
@@ -680,20 +715,12 @@ function EditEvent() {
                   {errors.eventDate}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                NUMBER OF EMPLOYEES
-            ================================================= */}
+            {/* EMPLOYEES */}
 
             <div>
-
-              <label
-                htmlFor="employees"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Employees
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -701,25 +728,21 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <Users
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <input
-                  id="employees"
                   name="employees"
                   type="number"
                   min="1"
                   value={formData.employees}
                   onChange={handleChange}
-                  placeholder="Enter number of employees"
                   className={getInputClass(
                     "employees"
                   )}
                 />
-
               </div>
 
               {errors.employees && (
@@ -727,20 +750,12 @@ function EditEvent() {
                   {errors.employees}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                START TIME
-            ================================================= */}
+            {/* START */}
 
             <div>
-
-              <label
-                htmlFor="startTime"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Start Time
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -748,14 +763,12 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <Clock
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <input
-                  id="startTime"
                   name="startTime"
                   type="time"
                   value={formData.startTime}
@@ -764,7 +777,6 @@ function EditEvent() {
                     "startTime"
                   )}
                 />
-
               </div>
 
               {errors.startTime && (
@@ -772,20 +784,12 @@ function EditEvent() {
                   {errors.startTime}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                END TIME
-            ================================================= */}
+            {/* END */}
 
             <div>
-
-              <label
-                htmlFor="endTime"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 End Time
                 <span className="ml-1 text-[#C51F32]">
                   *
@@ -793,14 +797,12 @@ function EditEvent() {
               </label>
 
               <div className="relative">
-
                 <Clock
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
                 />
 
                 <input
-                  id="endTime"
                   name="endTime"
                   type="time"
                   value={formData.endTime}
@@ -809,7 +811,6 @@ function EditEvent() {
                     "endTime"
                   )}
                 />
-
               </div>
 
               {errors.endTime && (
@@ -817,32 +818,22 @@ function EditEvent() {
                   {errors.endTime}
                 </p>
               )}
-
             </div>
 
-
-            {/* =================================================
-                EVENT DETAILS
-            ================================================= */}
+            {/* DETAILS */}
 
             <div className="sm:col-span-2">
-
-              <label
-                htmlFor="eventDetails"
-                className="mb-2 block text-sm font-medium text-[#333333]"
-              >
+              <label className="mb-2 block text-sm font-medium text-[#333333]">
                 Event Details
               </label>
 
               <div className="relative">
-
                 <FileText
                   size={18}
                   className="absolute left-3 top-3 text-[#999999]"
                 />
 
                 <textarea
-                  id="eventDetails"
                   name="eventDetails"
                   rows="4"
                   value={formData.eventDetails}
@@ -850,26 +841,17 @@ function EditEvent() {
                   placeholder="Enter additional event details..."
                   className="w-full resize-none rounded-lg border border-[#DDDDDD] py-2.5 pl-10 pr-4 text-sm text-[#333333] outline-none transition placeholder:text-[#AAAAAA] focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
                 />
-
               </div>
-
             </div>
-
           </div>
 
-
-          {/* =================================================
-              FORM ACTIONS
-          ================================================= */}
+          {/* ACTIONS */}
 
           <div className="flex flex-col-reverse gap-3 border-t border-[#EEEEEE] bg-[#FAFAFA] px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-
-            {/* Cancel */}
-
             <button
               type="button"
               onClick={() =>
-                navigate(`/events/${event.id}`)
+                navigate(`/events/${eventId}`)
               }
               className="flex items-center justify-center gap-2 rounded-lg border border-[#DDDDDD] bg-white px-5 py-2.5 text-sm font-medium text-[#555555] transition hover:bg-[#F5F5F5]"
             >
@@ -877,29 +859,18 @@ function EditEvent() {
               Cancel
             </button>
 
-
-            {/* Save */}
-
             <button
               type="submit"
               className="flex items-center justify-center gap-2 rounded-lg bg-[#C51F32] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#A91829]"
             >
-
               <Save size={18} />
-
               Save Changes
-
             </button>
-
           </div>
-
         </form>
-
       </div>
-
     </DashboardLayout>
   );
 }
 
 export default EditEvent;
-

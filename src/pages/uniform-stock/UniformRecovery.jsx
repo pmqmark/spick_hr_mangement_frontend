@@ -1,379 +1,302 @@
-import React, { useState } from "react";
+import React, {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import {
-  PackageCheck,
   Search,
   Plus,
   X,
   Eye,
-  Pencil,
   Trash2,
   Calendar,
   User,
   Package,
-  Hash,
-  CheckCircle,
+  IndianRupee,
   AlertTriangle,
 } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
 
+import {
+  getReturns,
+  getRecoveries,
+  saveRecoveries,
+  getItemById,
+} from "../../data/uniformData";
+
 function UniformRecovery() {
-  // =========================
-  // MOCK EMPLOYEE DATA
-  // =========================
+  const [returnRecords] =
+    useState(getReturns);
 
-  const employees = [
-    {
-      id: 1,
-      code: "KOC-SEC-26-001",
-      name: "Arun Kumar",
-      branch: "Kochi",
-    },
-    {
-      id: 2,
-      code: "KOC-SEC-26-002",
-      name: "Rahul Das",
-      branch: "Kochi",
-    },
-    {
-      id: 3,
-      code: "MAL-SEC-26-003",
-      name: "Nithin Raj",
-      branch: "Malappuram",
-    },
-    {
-      id: 4,
-      code: "KOC-SEC-26-004",
-      name: "Shameer Ali",
-      branch: "Kochi",
-    },
-  ];
+  const [recoveryRecords, setRecoveryRecords] =
+    useState(getRecoveries);
 
-  // =========================
-  // MOCK UNIFORM DATA
-  // =========================
+  const [showModal, setShowModal] =
+    useState(false);
 
-  const uniformItems = [
-    {
-      id: 1,
-      name: "Security Shirt",
-      size: "M",
-    },
-    {
-      id: 2,
-      name: "Security Shirt",
-      size: "L",
-    },
-    {
-      id: 3,
-      name: "Security Pant",
-      size: "M",
-    },
-    {
-      id: 4,
-      name: "Security Pant",
-      size: "L",
-    },
-    {
-      id: 5,
-      name: "Security Cap",
-      size: "Free Size",
-    },
-    {
-      id: 6,
-      name: "Safety Shoes",
-      size: "9",
-    },
-  ];
+  const [viewRecord, setViewRecord] =
+    useState(null);
 
-  // =========================
-  // RECOVERY RECORDS
-  // =========================
+  const [searchTerm, setSearchTerm] =
+    useState("");
 
-  const [recoveryRecords, setRecoveryRecords] = useState([
-    {
-      id: 1,
-      employeeCode: "KOC-SEC-26-001",
-      employeeName: "Arun Kumar",
-      item: "Security Shirt",
-      size: "M",
-      quantity: 1,
-      recoveryDate: "2026-08-29",
-      condition: "Good",
-      status: "Recovered",
-      notes: "Returned after replacement.",
-    },
-    {
-      id: 2,
-      employeeCode: "KOC-SEC-26-002",
-      employeeName: "Rahul Das",
-      item: "Security Pant",
-      size: "L",
-      quantity: 1,
-      recoveryDate: "2026-08-28",
-      condition: "Damaged",
-      status: "Recovered",
-      notes: "Minor damage near pocket.",
-    },
-    {
-      id: 3,
-      employeeCode: "MAL-SEC-26-003",
-      employeeName: "Nithin Raj",
-      item: "Security Cap",
-      size: "Free Size",
-      quantity: 1,
-      recoveryDate: "2026-08-26",
-      condition: "Good",
-      status: "Recovered",
+  const [formData, setFormData] =
+    useState({
+      returnId: "",
+      recoveryDate:
+        new Date()
+          .toISOString()
+          .split("T")[0],
       notes: "",
-    },
-  ]);
+      components: [],
+    });
 
-  // =========================
-  // STATES
-  // =========================
+  useEffect(() => {
+    saveRecoveries(recoveryRecords);
+  }, [recoveryRecords]);
 
-  const [showModal, setShowModal] = useState(false);
+  const availableReturns =
+    useMemo(() => {
+      return returnRecords.filter(
+        (returnRecord) => {
+          const recoveryAlreadyExists =
+            recoveryRecords.some(
+              (recovery) =>
+                recovery.returnId ===
+                returnRecord.id
+            );
 
-  const [viewRecord, setViewRecord] = useState(null);
+          return !recoveryAlreadyExists;
+        }
+      );
+    }, [
+      returnRecords,
+      recoveryRecords,
+    ]);
 
-  const [editRecord, setEditRecord] = useState(null);
-
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const [formData, setFormData] = useState({
-    employee: "",
-    item: "",
-    quantity: 1,
-    recoveryDate: new Date().toISOString().split("T")[0],
-    condition: "Good",
-    notes: "",
-  });
-
-  // =========================
-  // SEARCH
-  // =========================
-
-  const filteredRecords = recoveryRecords.filter((record) => {
-    const search = searchTerm.trim().toLowerCase();
-
-    return (
-      record.employeeName.toLowerCase().includes(search) ||
-      record.employeeCode.toLowerCase().includes(search) ||
-      record.item.toLowerCase().includes(search) ||
-      record.condition.toLowerCase().includes(search)
+  const selectedReturn =
+    returnRecords.find(
+      (record) =>
+        record.id ===
+        Number(formData.returnId)
     );
-  });
 
-  // =========================
-  // FORM CHANGE
-  // =========================
+  const buildRecoveryComponents = (
+    returnRecord
+  ) => {
+    if (!returnRecord) return [];
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+    return returnRecord.components
+      .filter(
+        (component) =>
+          component.condition ===
+            "Damaged" ||
+          Number(
+            component.returnedQuantity
+          ) <
+            Number(
+              component.issuedQuantity
+            )
+      )
+      .map((component) => {
+        const item = getItemById(
+          component.itemId
+        );
+
+        const missingQuantity =
+          Math.max(
+            0,
+            Number(
+              component.issuedQuantity
+            ) -
+              Number(
+                component.returnedQuantity
+              )
+          );
+
+        const damagedQuantity =
+          component.condition ===
+          "Damaged"
+            ? Number(
+                component.returnedQuantity
+              )
+            : 0;
+
+        const quantity =
+          missingQuantity +
+          damagedQuantity;
+
+        const unitPrice =
+          Number(
+            item?.recoveryPrice || 0
+          );
+
+        return {
+          itemId:
+            component.itemId,
+          itemName:
+            component.itemName,
+          size: component.size,
+          quantity,
+          condition:
+            missingQuantity > 0
+              ? "Missing"
+              : "Damaged",
+          unitPrice,
+          amount:
+            quantity * unitPrice,
+        };
+      });
+  };
+
+  const handleReturnChange = (
+    value
+  ) => {
+    const selected =
+      returnRecords.find(
+        (record) =>
+          record.id === Number(value)
+      );
 
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      returnId: value,
+      components:
+        buildRecoveryComponents(
+          selected
+        ),
     }));
   };
 
-  // =========================
-  // RESET FORM
-  // =========================
+  const totalAmount =
+    formData.components.reduce(
+      (sum, component) =>
+        sum +
+        Number(component.amount),
+      0
+    );
 
   const resetForm = () => {
     setFormData({
-      employee: "",
-      item: "",
-      quantity: 1,
-      recoveryDate: new Date().toISOString().split("T")[0],
-      condition: "Good",
+      returnId: "",
+      recoveryDate:
+        new Date()
+          .toISOString()
+          .split("T")[0],
       notes: "",
+      components: [],
     });
-
-    setEditRecord(null);
   };
-
-  // =========================
-  // OPEN ADD MODAL
-  // =========================
 
   const handleAdd = () => {
     resetForm();
     setShowModal(true);
   };
 
-  // =========================
-  // OPEN EDIT MODAL
-  // =========================
-
-  const handleEdit = (record) => {
-    const employee = employees.find(
-      (emp) => emp.code === record.employeeCode
-    );
-
-    const uniform = uniformItems.find(
-      (item) =>
-        item.name === record.item &&
-        item.size === record.size
-    );
-
-    setFormData({
-      employee: employee ? employee.id : "",
-      item: uniform ? uniform.id : "",
-      quantity: record.quantity,
-      recoveryDate: record.recoveryDate,
-      condition: record.condition,
-      notes: record.notes || "",
-    });
-
-    setEditRecord(record);
-    setShowModal(true);
-  };
-
-  // =========================
-  // SUBMIT
-  // =========================
-
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    const selectedEmployee = employees.find(
-      (employee) =>
-        employee.id === Number(formData.employee)
-    );
-
-    const selectedItem = uniformItems.find(
-      (item) =>
-        item.id === Number(formData.item)
-    );
-
-    if (!selectedEmployee || !selectedItem) {
-      alert("Please select employee and uniform item.");
-      return;
-    }
-
-    if (Number(formData.quantity) <= 0) {
-      alert("Quantity must be greater than 0.");
-      return;
-    }
-
-    if (editRecord) {
-      setRecoveryRecords((prev) =>
-        prev.map((record) =>
-          record.id === editRecord.id
-            ? {
-                ...record,
-                employeeCode:
-                  selectedEmployee.code,
-                employeeName:
-                  selectedEmployee.name,
-                item: selectedItem.name,
-                size: selectedItem.size,
-                quantity: Number(
-                  formData.quantity
-                ),
-                recoveryDate:
-                  formData.recoveryDate,
-                condition:
-                  formData.condition,
-                notes: formData.notes,
-                status: "Recovered",
-              }
-            : record
-        )
+    if (!selectedReturn) {
+      alert(
+        "Please select a return record."
       );
-    } else {
-      const newRecord = {
-        id: Date.now(),
-        employeeCode: selectedEmployee.code,
-        employeeName: selectedEmployee.name,
-        item: selectedItem.name,
-        size: selectedItem.size,
-        quantity: Number(formData.quantity),
-        recoveryDate: formData.recoveryDate,
-        condition: formData.condition,
-        status: "Recovered",
-        notes: formData.notes,
-      };
-
-      setRecoveryRecords((prev) => [
-        newRecord,
-        ...prev,
-      ]);
+      return;
     }
+
+    if (!formData.components.length) {
+      alert(
+        "There are no missing or damaged items requiring recovery."
+      );
+      return;
+    }
+
+    const newRecord = {
+      id: Date.now(),
+      returnId: selectedReturn.id,
+      issueId: selectedReturn.issueId,
+      employeeId:
+        selectedReturn.employeeId,
+      employeeCode:
+        selectedReturn.employeeCode,
+      employeeName:
+        selectedReturn.employeeName,
+      setName:
+        selectedReturn.setName,
+      recoveryDate:
+        formData.recoveryDate,
+      components:
+        formData.components,
+      totalAmount,
+      status: "Recovered",
+      notes: formData.notes,
+    };
+
+    setRecoveryRecords((prev) => [
+      newRecord,
+      ...prev,
+    ]);
 
     setShowModal(false);
     resetForm();
-  };
 
-  // =========================
-  // DELETE
-  // =========================
+    alert(
+      `Recovery of ₹${totalAmount.toLocaleString(
+        "en-IN"
+      )} recorded successfully.`
+    );
+  };
 
   const handleDelete = (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this uniform recovery record?"
+      "Are you sure you want to delete this recovery record?"
     );
 
     if (!confirmed) return;
 
     setRecoveryRecords((prev) =>
-      prev.filter((record) => record.id !== id)
+      prev.filter(
+        (record) => record.id !== id
+      )
     );
   };
 
-  // =========================
-  // CONDITION STYLE
-  // =========================
+  const filteredRecords =
+    recoveryRecords.filter(
+      (record) => {
+        const search =
+          searchTerm.toLowerCase();
 
-  const getConditionClass = (condition) => {
-    if (condition === "Good") {
-      return "bg-green-50 text-green-700";
-    }
-
-    if (condition === "Damaged") {
-      return "bg-orange-50 text-orange-700";
-    }
-
-    if (condition === "Lost") {
-      return "bg-red-50 text-red-700";
-    }
-
-    return "bg-gray-100 text-gray-600";
-  };
-
-  // =========================
-  // RETURN
-  // =========================
+        return (
+          record.employeeName
+            .toLowerCase()
+            .includes(search) ||
+          record.employeeCode
+            .toLowerCase()
+            .includes(search) ||
+          record.setName
+            .toLowerCase()
+            .includes(search)
+        );
+      }
+    );
 
   return (
     <DashboardLayout>
-      <div className="min-h-full">
-
-        {/* =================================================
-            PAGE HEADER
-        ================================================= */}
-
-        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-
+      <div className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+        {/* HEADER */}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-
             <div className="mb-2 flex items-center gap-2 text-sm text-gray-500">
-
               <Package size={16} />
-
               <span>
                 Uniform & Stock Management
               </span>
-
               <span>/</span>
-
               <span className="text-[#C51F32]">
                 Uniform Recovery
               </span>
-
             </div>
 
             <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">
@@ -381,1005 +304,676 @@ function UniformRecovery() {
             </h1>
 
             <p className="mt-1 text-sm text-gray-500">
-              Record uniforms and company items recovered from employees.
+              Recover charges for missing or damaged
+              uniform components.
             </p>
-
           </div>
 
           <button
             type="button"
             onClick={handleAdd}
-            className="flex items-center justify-center gap-2 rounded-lg bg-[#C51F32] px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#a7192a]"
+            className="flex items-center justify-center gap-2 rounded-lg bg-[#C51F32] px-5 py-3 text-sm font-semibold text-white"
           >
             <Plus size={18} />
-            Recover Uniform
+            Record Recovery
           </button>
-
         </div>
 
+        {/* SUMMARY */}
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Summary
+            label="Recovery Records"
+            value={recoveryRecords.length}
+            icon={
+              <IndianRupee size={22} />
+            }
+          />
 
-        {/* =================================================
-            SUMMARY CARDS
-        ================================================= */}
+          <Summary
+            label="Total Recovery"
+            value={`₹${recoveryRecords
+              .reduce(
+                (sum, record) =>
+                  sum +
+                  Number(
+                    record.totalAmount
+                  ),
+                0
+              )
+              .toLocaleString("en-IN")}`}
+            icon={
+              <IndianRupee size={22} />
+            }
+          />
 
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
-          {/* Total Recovery Records */}
-
-          <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <p className="text-sm text-gray-500">
-                  Total Recovery Records
-                </p>
-
-                <h2 className="mt-2 text-2xl font-bold text-gray-900">
-                  {recoveryRecords.length}
-                </h2>
-
-              </div>
-
-              <div className="rounded-lg bg-[#FDF1F3] p-3 text-[#C51F32]">
-                <PackageCheck size={22} />
-              </div>
-
-            </div>
-
-          </div>
-
-
-          {/* Items Recovered */}
-
-          <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <p className="text-sm text-gray-500">
-                  Items Recovered
-                </p>
-
-                <h2 className="mt-2 text-2xl font-bold text-gray-900">
-                  {recoveryRecords.reduce(
-                    (total, record) =>
-                      total + record.quantity,
-                    0
-                  )}
-                </h2>
-
-              </div>
-
-              <div className="rounded-lg bg-gray-100 p-3 text-gray-600">
-                <Hash size={22} />
-              </div>
-
-            </div>
-
-          </div>
-
-
-          {/* Employees Served */}
-
-          <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <p className="text-sm text-gray-500">
-                  Employees Served
-                </p>
-
-                <h2 className="mt-2 text-2xl font-bold text-gray-900">
-                  {
-                    new Set(
-                      recoveryRecords.map(
-                        (record) =>
-                          record.employeeCode
-                      )
-                    ).size
-                  }
-                </h2>
-
-              </div>
-
-              <div className="rounded-lg bg-gray-100 p-3 text-gray-600">
-                <User size={22} />
-              </div>
-
-            </div>
-
-          </div>
-
+          <Summary
+            label="Employees"
+            value={
+              new Set(
+                recoveryRecords.map(
+                  (record) =>
+                    record.employeeCode
+                )
+              ).size
+            }
+            icon={<User size={22} />}
+          />
         </div>
 
-
-        {/* =================================================
-            TABLE CARD
-        ================================================= */}
-
+        {/* TABLE */}
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-
-          {/* Table Header */}
-
-          <div className="flex flex-col gap-4 border-b border-gray-200 p-5 md:flex-row md:items-center md:justify-between">
-
+          <div className="flex flex-col gap-4 border-b p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-
-              <h2 className="text-lg font-semibold text-gray-900">
-                Recovered Uniforms
+              <h2 className="font-semibold">
+                Recovery Records
               </h2>
 
-              <p className="mt-1 text-sm text-gray-500">
-                Track uniforms and company items recovered from employees.
+              <p className="mt-1 text-xs text-gray-500">
+                Charges generated from missing or
+                damaged components.
               </p>
-
             </div>
 
-
-            {/* Search */}
-
-            <div className="relative w-full md:w-80">
-
+            <div className="relative w-full sm:w-80">
               <Search
                 size={18}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
               />
 
               <input
-                type="text"
                 value={searchTerm}
                 onChange={(e) =>
-                  setSearchTerm(e.target.value)
+                  setSearchTerm(
+                    e.target.value
+                  )
                 }
-                placeholder="Search employee or item..."
-                className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
+                placeholder="Search employee or set..."
+                className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-[#C51F32]"
               />
-
             </div>
-
           </div>
 
-
-          {/* =================================================
-              TABLE
-          ================================================= */}
-
           <div className="overflow-x-auto">
-
-            <table className="w-full min-w-[1000px]">
-
+            <table className="w-full min-w-[1050px]">
               <thead className="bg-gray-50">
-
                 <tr>
-
-                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-4 text-left text-xs uppercase text-gray-500">
                     Employee
                   </th>
 
-                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Item
+                  <th className="px-5 py-4 text-left text-xs uppercase text-gray-500">
+                    Set
                   </th>
 
-                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Size
+                  <th className="px-5 py-4 text-left text-xs uppercase text-gray-500">
+                    Recovery Items
                   </th>
 
-                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Quantity
+                  <th className="px-5 py-4 text-right text-xs uppercase text-gray-500">
+                    Amount
                   </th>
 
-                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Recovery Date
+                  <th className="px-5 py-4 text-left text-xs uppercase text-gray-500">
+                    Date
                   </th>
 
-                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Condition
-                  </th>
-
-                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Status
-                  </th>
-
-                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-4 text-right text-xs uppercase text-gray-500">
                     Actions
                   </th>
-
                 </tr>
-
               </thead>
 
-
-              <tbody className="divide-y divide-gray-100">
-
-                {filteredRecords.length > 0 ? (
-
-                  filteredRecords.map((record) => (
-
+              <tbody className="divide-y">
+                {filteredRecords.map(
+                  (record) => (
                     <tr
                       key={record.id}
-                      className="transition hover:bg-gray-50"
+                      className="hover:bg-gray-50"
                     >
+                      <td className="px-5 py-4">
+                        <p className="text-sm font-medium">
+                          {
+                            record.employeeName
+                          }
+                        </p>
 
-                      {/* Employee */}
+                        <p className="text-xs text-gray-500">
+                          {
+                            record.employeeCode
+                          }
+                        </p>
+                      </td>
+
+                      <td className="px-5 py-4 text-sm">
+                        {record.setName}
+                      </td>
 
                       <td className="px-5 py-4">
-
-                        <div className="flex items-center gap-3">
-
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FDF1F3] text-[#C51F32]">
-                            <User size={17} />
-                          </div>
-
-                          <div>
-
-                            <p className="text-sm font-medium text-gray-900">
-                              {record.employeeName}
-                            </p>
-
-                            <p className="text-xs text-gray-500">
-                              {record.employeeCode}
-                            </p>
-
-                          </div>
-
+                        <div className="flex flex-wrap gap-1">
+                          {record.components.map(
+                            (component) => (
+                              <span
+                                key={`${component.itemId}-${component.size}`}
+                                className="rounded-full bg-orange-50 px-2 py-1 text-xs text-orange-700"
+                              >
+                                {
+                                  component.itemName
+                                }{" "}
+                                ×{" "}
+                                {
+                                  component.quantity
+                                }
+                              </span>
+                            )
+                          )}
                         </div>
-
                       </td>
 
-
-                      {/* Item */}
-
-                      <td className="px-5 py-4">
-
-                        <div className="flex items-center gap-2">
-
-                          <Package
-                            size={17}
-                            className="text-gray-400"
-                          />
-
-                          <span className="text-sm text-gray-700">
-                            {record.item}
-                          </span>
-
-                        </div>
-
-                      </td>
-
-
-                      {/* Size */}
-
-                      <td className="px-5 py-4 text-sm text-gray-600">
-                        {record.size}
-                      </td>
-
-
-                      {/* Quantity */}
-
-                      <td className="px-5 py-4">
-
-                        <span className="rounded-md bg-gray-100 px-2.5 py-1 text-sm font-medium text-gray-700">
-                          {record.quantity}
+                      <td className="px-5 py-4 text-right">
+                        <span className="font-semibold text-[#C51F32]">
+                          ₹
+                          {Number(
+                            record.totalAmount
+                          ).toLocaleString(
+                            "en-IN"
+                          )}
                         </span>
-
                       </td>
 
-
-                      {/* Recovery Date */}
-
                       <td className="px-5 py-4">
-
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-
-                          <Calendar
-                            size={16}
-                            className="text-gray-400"
-                          />
-
-                          {record.recoveryDate}
-
+                          <Calendar size={15} />
+                          {
+                            record.recoveryDate
+                          }
                         </div>
-
                       </td>
 
-
-                      {/* Condition */}
-
                       <td className="px-5 py-4">
-
-                        <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${getConditionClass(
-                            record.condition
-                          )}`}
-                        >
-                          {record.condition}
-                        </span>
-
-                      </td>
-
-
-                      {/* Status */}
-
-                      <td className="px-5 py-4">
-
-                        <span className="inline-flex rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
-                          {record.status}
-                        </span>
-
-                      </td>
-
-
-                      {/* Actions */}
-
-                      <td className="px-5 py-4">
-
                         <div className="flex justify-end gap-1">
-
-                          {/* View */}
-
                           <button
-                            type="button"
                             onClick={() =>
-                              setViewRecord(record)
+                              setViewRecord(
+                                record
+                              )
                             }
-                            className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-[#C51F32]"
-                            title="View"
+                            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-[#C51F32]"
                           >
                             <Eye size={17} />
                           </button>
 
-
-                          {/* Edit */}
-
                           <button
-                            type="button"
                             onClick={() =>
-                              handleEdit(record)
+                              handleDelete(
+                                record.id
+                              )
                             }
-                            className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-blue-600"
-                            title="Edit"
+                            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-red-600"
                           >
-                            <Pencil size={17} />
+                            <Trash2
+                              size={17}
+                            />
                           </button>
-
-
-                          {/* Delete */}
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleDelete(record.id)
-                            }
-                            className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-red-600"
-                            title="Delete"
-                          >
-                            <Trash2 size={17} />
-                          </button>
-
                         </div>
-
                       </td>
-
                     </tr>
-
-                  ))
-
-                ) : (
-
-                  <tr>
-
-                    <td
-                      colSpan="8"
-                      className="px-5 py-12 text-center"
-                    >
-
-                      <PackageCheck
-                        size={40}
-                        className="mx-auto mb-3 text-gray-300"
-                      />
-
-                      <p className="text-sm font-medium text-gray-600">
-                        No recovery records found
-                      </p>
-
-                      <p className="mt-1 text-xs text-gray-400">
-                        Try changing your search or recover a new uniform.
-                      </p>
-
-                    </td>
-
-                  </tr>
-
+                  )
                 )}
-
               </tbody>
-
             </table>
-
           </div>
-
         </div>
 
-
-        {/* =================================================
-            ADD / EDIT MODAL
-        ================================================= */}
-
+        {/* RECOVERY MODAL */}
         {showModal && (
-
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-
-            <div className="w-full max-w-2xl rounded-xl bg-white shadow-2xl">
-
-              {/* Modal Header */}
-
-              <div className="flex items-center justify-between border-b border-gray-200 px-6 py-5">
-
+            <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white shadow-xl">
+              <div className="flex items-center justify-between border-b px-6 py-5">
                 <div>
-
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    {editRecord
-                      ? "Edit Uniform Recovery"
-                      : "Recover Uniform"}
+                  <h2 className="text-lg font-semibold">
+                    Record Uniform Recovery
                   </h2>
 
                   <p className="mt-1 text-sm text-gray-500">
-                    {editRecord
-                      ? "Update the uniform recovery details."
-                      : "Record a uniform or company item recovered from an employee."}
+                    Recovery is calculated automatically
+                    from missing or damaged items.
                   </p>
-
                 </div>
 
                 <button
-                  type="button"
-                  onClick={() => {
-                    setShowModal(false);
-                    resetForm();
-                  }}
-                  className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                  onClick={() =>
+                    setShowModal(false)
+                  }
+                  className="rounded-lg p-2 text-gray-400 hover:bg-gray-100"
                 >
                   <X size={20} />
                 </button>
-
               </div>
-
-
-              {/* Modal Body */}
 
               <form
                 onSubmit={handleSubmit}
-                className="p-6"
+                className="space-y-6 p-6"
               >
-
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-                  {/* Employee */}
-
-                  <div>
-
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-
-                      Employee
-
-                      <span className="text-[#C51F32]">
-                        {" "}*
-                      </span>
-
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div className="md:col-span-2">
+                    <label className="mb-2 block text-sm font-medium">
+                      Return Record *
                     </label>
 
                     <select
-                      name="employee"
-                      value={formData.employee}
-                      onChange={handleChange}
+                      value={formData.returnId}
+                      onChange={(e) =>
+                        handleReturnChange(
+                          e.target.value
+                        )
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm"
                       required
-                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
                     >
-
                       <option value="">
-                        Select employee
+                        Select return record
                       </option>
 
-                      {employees.map((employee) => (
-
-                        <option
-                          key={employee.id}
-                          value={employee.id}
-                        >
-                          {employee.name} — {employee.code}
-                        </option>
-
-                      ))}
-
+                      {availableReturns.map(
+                        (record) => (
+                          <option
+                            key={record.id}
+                            value={record.id}
+                          >
+                            {record.employeeName} —{" "}
+                            {record.setName} —{" "}
+                            {record.returnDate}
+                          </option>
+                        )
+                      )}
                     </select>
-
                   </div>
 
+                  {selectedReturn && (
+                    <div className="md:col-span-2 rounded-lg bg-gray-50 p-4">
+                      <div className="grid gap-4 md:grid-cols-3">
+                        <Info
+                          label="Employee"
+                          value={
+                            selectedReturn.employeeName
+                          }
+                        />
 
-                  {/* Uniform Item */}
+                        <Info
+                          label="Uniform Set"
+                          value={
+                            selectedReturn.setName
+                          }
+                        />
 
-                  <div>
-
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-
-                      Uniform / Item
-
-                      <span className="text-[#C51F32]">
-                        {" "}*
-                      </span>
-
-                    </label>
-
-                    <select
-                      name="item"
-                      value={formData.item}
-                      onChange={handleChange}
-                      required
-                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
-                    >
-
-                      <option value="">
-                        Select item
-                      </option>
-
-                      {uniformItems.map((item) => (
-
-                        <option
-                          key={item.id}
-                          value={item.id}
-                        >
-                          {item.name} — Size {item.size}
-                        </option>
-
-                      ))}
-
-                    </select>
-
-                  </div>
-
-
-                  {/* Quantity */}
+                        <Info
+                          label="Return Date"
+                          value={
+                            selectedReturn.returnDate
+                          }
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <div>
-
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-
-                      Quantity
-
-                      <span className="text-[#C51F32]">
-                        {" "}*
-                      </span>
-
-                    </label>
-
-                    <input
-                      type="number"
-                      name="quantity"
-                      min="1"
-                      value={formData.quantity}
-                      onChange={handleChange}
-                      required
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
-                    />
-
-                  </div>
-
-
-                  {/* Recovery Date */}
-
-                  <div>
-
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-
-                      Recovery Date
-
-                      <span className="text-[#C51F32]">
-                        {" "}*
-                      </span>
-
+                    <label className="mb-2 block text-sm font-medium">
+                      Recovery Date *
                     </label>
 
                     <input
                       type="date"
-                      name="recoveryDate"
-                      value={formData.recoveryDate}
-                      onChange={handleChange}
+                      value={
+                        formData.recoveryDate
+                      }
+                      onChange={(e) =>
+                        setFormData((p) => ({
+                          ...p,
+                          recoveryDate:
+                            e.target.value,
+                        }))
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm"
                       required
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
                     />
-
                   </div>
-
-
-                  {/* Condition */}
 
                   <div>
-
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-
-                      Condition
-
-                      <span className="text-[#C51F32]">
-                        {" "}*
-                      </span>
-
+                    <label className="mb-2 block text-sm font-medium">
+                      Notes
                     </label>
 
-                    <select
-                      name="condition"
-                      value={formData.condition}
-                      onChange={handleChange}
-                      required
-                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
-                    >
-
-                      <option value="Good">
-                        Good
-                      </option>
-
-                      <option value="Damaged">
-                        Damaged
-                      </option>
-
-                      <option value="Lost">
-                        Lost
-                      </option>
-
-                    </select>
-
-                  </div>
-
-                </div>
-
-
-                {/* Notes */}
-
-                <div className="mt-5">
-
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    Notes
-                  </label>
-
-                  <textarea
-                    name="notes"
-                    value={formData.notes}
-                    onChange={handleChange}
-                    rows="3"
-                    placeholder="Add any additional notes..."
-                    className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
-                  />
-
-                </div>
-
-
-                {/* Selected Item Info */}
-
-                {formData.item && (
-
-                  <div className="mt-5 rounded-lg bg-gray-50 p-4">
-
-                    {(() => {
-
-                      const selectedItem =
-                        uniformItems.find(
-                          (item) =>
-                            item.id ===
-                            Number(formData.item)
-                        );
-
-                      if (!selectedItem) {
-                        return null;
+                    <input
+                      value={formData.notes}
+                      onChange={(e) =>
+                        setFormData((p) => ({
+                          ...p,
+                          notes:
+                            e.target.value,
+                        }))
                       }
-
-                      return (
-
-                        <div className="flex items-center justify-between">
-
-                          <div className="flex items-center gap-3">
-
-                            <div className="rounded-lg bg-white p-2 shadow-sm">
-
-                              <PackageCheck
-                                size={18}
-                                className="text-[#C51F32]"
-                              />
-
-                            </div>
-
-                            <div>
-
-                              <p className="text-sm font-medium text-gray-800">
-                                {selectedItem.name}
-                              </p>
-
-                              <p className="text-xs text-gray-500">
-                                Size: {selectedItem.size}
-                              </p>
-
-                            </div>
-
-                          </div>
-
-                          <div className="text-right">
-
-                            <p className="text-xs text-gray-500">
-                              Recovery Condition
-                            </p>
-
-                            <p className="text-sm font-semibold text-gray-900">
-                              {formData.condition}
-                            </p>
-
-                          </div>
-
-                        </div>
-
-                      );
-
-                    })()}
-
+                      placeholder="Optional notes"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm"
+                    />
                   </div>
+                </div>
 
+                {formData.components.length >
+                  0 ? (
+                  <>
+                    <div className="flex items-center justify-between rounded-lg border border-orange-200 bg-orange-50 p-4">
+                      <div className="flex items-center gap-3">
+                        <AlertTriangle
+                          size={20}
+                          className="text-orange-600"
+                        />
+
+                        <div>
+                          <p className="text-sm font-semibold text-orange-800">
+                            Recovery Required
+                          </p>
+
+                          <p className="text-xs text-orange-700">
+                            Missing/damaged
+                            components detected.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <p className="text-xs text-gray-500">
+                          Total Recovery
+                        </p>
+
+                        <p className="text-xl font-bold text-[#C51F32]">
+                          ₹
+                          {totalAmount.toLocaleString(
+                            "en-IN"
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-lg border">
+                      <table className="w-full">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-4 py-3 text-left text-xs uppercase text-gray-500">
+                              Item
+                            </th>
+
+                            <th className="px-4 py-3 text-left text-xs uppercase text-gray-500">
+                              Size
+                            </th>
+
+                            <th className="px-4 py-3 text-center text-xs uppercase text-gray-500">
+                              Qty
+                            </th>
+
+                            <th className="px-4 py-3 text-left text-xs uppercase text-gray-500">
+                              Reason
+                            </th>
+
+                            <th className="px-4 py-3 text-right text-xs uppercase text-gray-500">
+                              Unit Price
+                            </th>
+
+                            <th className="px-4 py-3 text-right text-xs uppercase text-gray-500">
+                              Amount
+                            </th>
+                          </tr>
+                        </thead>
+
+                        <tbody className="divide-y">
+                          {formData.components.map(
+                            (component) => (
+                              <tr
+                                key={`${component.itemId}-${component.size}`}
+                              >
+                                <td className="px-4 py-3 text-sm font-medium">
+                                  {
+                                    component.itemName
+                                  }
+                                </td>
+
+                                <td className="px-4 py-3 text-sm">
+                                  {
+                                    component.size
+                                  }
+                                </td>
+
+                                <td className="px-4 py-3 text-center text-sm">
+                                  {
+                                    component.quantity
+                                  }
+                                </td>
+
+                                <td className="px-4 py-3">
+                                  <span className="rounded-full bg-orange-50 px-2 py-1 text-xs text-orange-700">
+                                    {
+                                      component.condition
+                                    }
+                                  </span>
+                                </td>
+
+                                <td className="px-4 py-3 text-right text-sm">
+                                  ₹
+                                  {component.unitPrice.toLocaleString(
+                                    "en-IN"
+                                  )}
+                                </td>
+
+                                <td className="px-4 py-3 text-right text-sm font-semibold">
+                                  ₹
+                                  {component.amount.toLocaleString(
+                                    "en-IN"
+                                  )}
+                                </td>
+                              </tr>
+                            )
+                          )}
+                        </tbody>
+
+                        <tfoot>
+                          <tr>
+                            <td
+                              colSpan="5"
+                              className="px-4 py-4 text-right font-semibold"
+                            >
+                              Total Recovery
+                            </td>
+
+                            <td className="px-4 py-4 text-right text-lg font-bold text-[#C51F32]">
+                              ₹
+                              {totalAmount.toLocaleString(
+                                "en-IN"
+                              )}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </>
+                ) : (
+                  selectedReturn && (
+                    <div className="rounded-lg border border-green-200 bg-green-50 p-5 text-center">
+                      <p className="font-medium text-green-700">
+                        No recovery required.
+                      </p>
+
+                      <p className="mt-1 text-xs text-green-600">
+                        All returned components are
+                        in good condition and nothing
+                        is missing.
+                      </p>
+                    </div>
+                  )
                 )}
 
-
-                {/* Buttons */}
-
-                <div className="mt-6 flex justify-end gap-3">
-
+                <div className="flex justify-end gap-3 border-t pt-5">
                   <button
                     type="button"
-                    onClick={() => {
-                      setShowModal(false);
-                      resetForm();
-                    }}
-                    className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    onClick={() =>
+                      setShowModal(false)
+                    }
+                    className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm"
                   >
                     Cancel
                   </button>
 
                   <button
                     type="submit"
-                    className="rounded-lg bg-[#C51F32] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#a7192a]"
+                    disabled={
+                      !formData.components
+                        .length
+                    }
+                    className="flex items-center gap-2 rounded-lg bg-[#C51F32] px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {editRecord
-                      ? "Update Recovery"
-                      : "Recover Uniform"}
+                    <IndianRupee size={17} />
+                    Record ₹
+                    {totalAmount.toLocaleString(
+                      "en-IN"
+                    )}{" "}
+                    Recovery
                   </button>
-
                 </div>
-
               </form>
-
             </div>
-
           </div>
-
         )}
 
-
-        {/* =================================================
-            VIEW MODAL
-        ================================================= */}
-
+        {/* VIEW MODAL */}
         {viewRecord && (
-
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-
-            <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl">
-
-              {/* Header */}
-
-              <div className="flex items-center justify-between border-b border-gray-200 px-6 py-5">
-
-                <div>
-
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    Recovery Details
-                  </h2>
-
-                  <p className="mt-1 text-sm text-gray-500">
-                    Uniform recovery information
-                  </p>
-
-                </div>
+            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
+              <div className="flex items-center justify-between border-b px-6 py-5">
+                <h2 className="font-semibold">
+                  Recovery Details
+                </h2>
 
                 <button
-                  type="button"
                   onClick={() =>
                     setViewRecord(null)
                   }
-                  className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100"
                 >
                   <X size={20} />
                 </button>
-
               </div>
 
-
-              {/* Content */}
-
-              <div className="space-y-4 p-6">
-
-                {/* Employee */}
-
-                <div className="rounded-lg bg-gray-50 p-4">
-
-                  <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">
-                    Employee
-                  </p>
-
-                  <p className="text-sm font-semibold text-gray-900">
-                    {viewRecord.employeeName}
-                  </p>
-
-                  <p className="mt-1 text-xs text-gray-500">
-                    {viewRecord.employeeCode}
-                  </p>
-
-                </div>
-
-
-                {/* Details */}
-
-                <div className="grid grid-cols-2 gap-4">
-
-                  <div className="rounded-lg border border-gray-200 p-4">
-
-                    <p className="mb-1 text-xs text-gray-500">
-                      Item
-                    </p>
-
-                    <p className="text-sm font-medium text-gray-900">
-                      {viewRecord.item}
-                    </p>
-
-                  </div>
-
-
-                  <div className="rounded-lg border border-gray-200 p-4">
-
-                    <p className="mb-1 text-xs text-gray-500">
-                      Size
-                    </p>
-
-                    <p className="text-sm font-medium text-gray-900">
-                      {viewRecord.size}
-                    </p>
-
-                  </div>
-
-
-                  <div className="rounded-lg border border-gray-200 p-4">
-
-                    <p className="mb-1 text-xs text-gray-500">
-                      Quantity
-                    </p>
-
-                    <p className="text-sm font-medium text-gray-900">
-                      {viewRecord.quantity}
-                    </p>
-
-                  </div>
-
-
-                  <div className="rounded-lg border border-gray-200 p-4">
-
-                    <p className="mb-1 text-xs text-gray-500">
-                      Recovery Date
-                    </p>
-
-                    <p className="text-sm font-medium text-gray-900">
-                      {viewRecord.recoveryDate}
-                    </p>
-
-                  </div>
-
-                </div>
-
-
-                {/* Condition */}
-
-                <div className="rounded-lg border border-gray-200 p-4">
-
-                  <div className="flex items-center justify-between">
-
-                    <div>
-
-                      <p className="mb-1 text-xs text-gray-500">
-                        Condition
-                      </p>
-
-                      <span
-                        className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${getConditionClass(
-                          viewRecord.condition
-                        )}`}
-                      >
-                        {viewRecord.condition}
-                      </span>
-
-                    </div>
-
-                    <CheckCircle
-                      size={20}
-                      className="text-green-600"
-                    />
-
-                  </div>
-
-                </div>
-
-
-                {/* Notes */}
-
-                {viewRecord.notes && (
-
-                  <div className="rounded-lg border border-gray-200 p-4">
-
-                    <p className="mb-1 text-xs text-gray-500">
-                      Notes
-                    </p>
-
-                    <p className="text-sm text-gray-700">
-                      {viewRecord.notes}
-                    </p>
-
-                  </div>
-
-                )}
-
-
-                {/* Status */}
-
-                <div className="flex items-center justify-between rounded-lg bg-green-50 p-4">
-
-                  <div className="flex items-center gap-2">
-
-                    <CheckCircle
-                      size={18}
-                      className="text-green-600"
-                    />
-
-                    <span className="text-sm font-medium text-green-700">
-                      {viewRecord.status}
-                    </span>
-
-                  </div>
-
-                </div>
-
-
-                {/* Close */}
-
-                <div className="flex justify-end pt-2">
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setViewRecord(null)
+              <div className="space-y-5 p-6">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Info
+                    label="Employee"
+                    value={
+                      viewRecord.employeeName
                     }
-                    className="rounded-lg bg-[#C51F32] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#a7192a]"
-                  >
-                    Close
-                  </button>
+                  />
 
+                  <Info
+                    label="Set"
+                    value={
+                      viewRecord.setName
+                    }
+                  />
+
+                  <Info
+                    label="Recovery Date"
+                    value={
+                      viewRecord.recoveryDate
+                    }
+                  />
+
+                  <Info
+                    label="Total"
+                    value={`₹${Number(
+                      viewRecord.totalAmount
+                    ).toLocaleString(
+                      "en-IN"
+                    )}`}
+                  />
                 </div>
 
+                <div className="overflow-hidden rounded-lg border">
+                  {viewRecord.components.map(
+                    (component) => (
+                      <div
+                        key={`${component.itemId}-${component.size}`}
+                        className="flex items-center justify-between border-b p-4 last:border-b-0"
+                      >
+                        <div>
+                          <p className="text-sm font-medium">
+                            {
+                              component.itemName
+                            }
+                          </p>
+
+                          <p className="text-xs text-gray-500">
+                            {component.condition}{" "}
+                            ×{" "}
+                            {
+                              component.quantity
+                            }
+                          </p>
+                        </div>
+
+                        <p className="font-semibold text-[#C51F32]">
+                          ₹
+                          {Number(
+                            component.amount
+                          ).toLocaleString(
+                            "en-IN"
+                          )}
+                        </p>
+                      </div>
+                    )
+                  )}
+                </div>
               </div>
-
             </div>
-
           </div>
-
         )}
-
       </div>
     </DashboardLayout>
+  );
+}
+
+function Summary({
+  label,
+  value,
+  icon,
+}) {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm text-gray-500">
+            {label}
+          </p>
+
+          <p className="mt-2 text-2xl font-bold">
+            {value}
+          </p>
+        </div>
+
+        <div className="rounded-lg bg-[#FDF1F3] p-3 text-[#C51F32]">
+          {icon}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Info({ label, value }) {
+  return (
+    <div className="rounded-lg bg-gray-50 p-3">
+      <p className="text-xs text-gray-500">
+        {label}
+      </p>
+
+      <p className="mt-1 text-sm font-medium">
+        {value}
+      </p>
+    </div>
   );
 }
 

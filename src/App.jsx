@@ -36,7 +36,6 @@ import SalaryDeduction from "./components/Payroll/SalaryDeduction";
 import PayrollStatuatory from "./components/Payroll/PayrollStatuatory";
 
 // Uniform & Stock Management
-import AddStock from "./pages/uniform-stock/AddStock";
 import UniformIssue from "./pages/uniform-stock/UniformIssue";
 import StockManagement from "./pages/uniform-stock/StockManagement";
 import UniformRecovery from "./pages/uniform-stock/UniformRecovery";
@@ -367,16 +366,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/uniform-stock/add"
-            element={
-              <ProtectedRoute
-                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER]}
-              >
-                <AddStock />
-              </ProtectedRoute>
-            }
-          />
+        
           <Route
             path="/uniform-stock/issue"
             element={
