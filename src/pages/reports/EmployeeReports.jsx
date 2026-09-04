@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import { EmployeeCharts } from "./ReportCharts";
 
 function EmployeeReports() {
   const navigate = useNavigate();
@@ -446,6 +447,10 @@ function EmployeeReports() {
           />
 
         </div>
+        <EmployeeCharts
+  data={filteredData}
+  joiningData={joiningData}
+/>
 
         {/* REPORT TYPES */}
         <div className="mb-4">

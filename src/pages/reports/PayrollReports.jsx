@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import { PayrollCharts } from "../../pages/reports/ReportCharts";
 
 const payrollData = [
   {
@@ -482,6 +483,8 @@ function PayrollReports() {
           />
 
         </div>
+          {/* PAYROLL CHARTS */}
+<PayrollCharts data={filteredData} />
 
         {/* REPORT CATEGORIES */}
         <div className="mb-4">
@@ -642,7 +645,7 @@ function PayrollReports() {
 
           </div>
         </div>
-
+              
         {/* TABLE */}
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 

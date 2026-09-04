@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import { UniformCharts } from "./ReportCharts";
 
 function UniformReports() {
   const navigate = useNavigate();
@@ -413,6 +414,7 @@ function UniformReports() {
             value={totalReturned}
           />
         </div>
+        <UniformCharts data={filteredData} />
 
         {/* REPORT CATEGORIES */}
         <div className="mb-4">

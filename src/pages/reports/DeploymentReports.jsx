@@ -13,6 +13,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import { DeploymentCharts } from "./ReportCharts";
 
 const DeploymentReports = () => {
   const navigate = useNavigate();
@@ -760,7 +761,7 @@ const DeploymentReports = () => {
           />
 
         </div>
-
+<DeploymentCharts data={filteredData} />
         {/* REPORT CATEGORIES */}
         <div className="mb-4">
 

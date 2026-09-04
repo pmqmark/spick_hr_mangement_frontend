@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import { ClientCharts } from "../../pages/reports/ReportCharts";
 
 function ClientReports() {
   const navigate = useNavigate();
@@ -311,6 +312,8 @@ function ClientReports() {
             value={approvedCount}
           />
         </div>
+           {/* CLIENT CHARTS */}
+<ClientCharts data={filteredData} />
 
         {/* REPORT CATEGORIES */}
         <div className="mb-4">
@@ -425,7 +428,7 @@ function ClientReports() {
             </div>
           </div>
         </div>
-
+       
         {/* TABLE */}
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="border-b border-gray-200 p-5">

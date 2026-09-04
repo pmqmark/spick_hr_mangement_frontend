@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import { AttendanceCharts } from "./ReportCharts";
 
 function AttendanceReports() {
   const navigate = useNavigate();
@@ -842,7 +843,7 @@ function AttendanceReports() {
             value={totalOvertime}
           />
         </div>
-
+<AttendanceCharts data={filteredData} />
         {/* REPORT CATEGORIES */}
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-[#111111]">

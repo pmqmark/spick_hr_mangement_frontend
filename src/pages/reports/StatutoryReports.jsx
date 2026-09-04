@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import { StatutoryCharts } from "../../pages/reports/ReportCharts";
 
 function StatutoryReports() {
   const navigate = useNavigate();
@@ -337,7 +338,8 @@ function StatutoryReports() {
             value={formatCurrency(totalContribution)}
           />
         </div>
-
+ {/* STATUTORY CHARTS */}
+<StatutoryCharts data={filteredData} />
         {/* REPORT TYPES */}
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-[#111111]">
@@ -451,7 +453,7 @@ function StatutoryReports() {
             </div>
           </div>
         </div>
-
+               
         {/* TABLE */}
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="border-b border-gray-200 p-5">

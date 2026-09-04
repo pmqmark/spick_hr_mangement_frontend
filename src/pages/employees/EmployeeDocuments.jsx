@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Plus,
   Search,
@@ -17,69 +17,17 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { useLocation, useNavigate } from "react-router-dom";
+
 import DashboardLayout from "../../components/layout/DashboardLayout";
 
-// =====================================================
-// DUMMY DOCUMENT DATA
-// =====================================================
-
-const initialDocuments = [
-  {
-    id: 1,
-    employee: "Arun Kumar",
-    employeeCode: "KOC-SEC-26-001",
-    documentType: "Aadhaar Card",
-    documentNumber: "XXXX-XXXX-1234",
-    issueDate: "2022-01-10",
-    expiryDate: "",
-    status: "Verified",
-    fileName: "arun-aadhaar.pdf",
-  },
-  {
-    id: 2,
-    employee: "Arun Kumar",
-    employeeCode: "KOC-SEC-26-001",
-    documentType: "PAN Card",
-    documentNumber: "ABCDE1234F",
-    issueDate: "2022-02-15",
-    expiryDate: "",
-    status: "Pending",
-    fileName: "arun-pan.pdf",
-  },
-  {
-    id: 3,
-    employee: "Rahul Raj",
-    employeeCode: "KOC-SEC-26-002",
-    documentType: "Driving License",
-    documentNumber: "KL123456789",
-    issueDate: "2023-03-20",
-    expiryDate: "2033-03-20",
-    status: "Verified",
-    fileName: "rahul-driving-license.pdf",
-  },
-  {
-    id: 4,
-    employee: "Vishnu Prasad",
-    employeeCode: "TSR-SEC-26-001",
-    documentType: "Police Verification",
-    documentNumber: "PV-TSR-2026-001",
-    issueDate: "2026-08-01",
-    expiryDate: "2027-08-01",
-    status: "Pending",
-    fileName: "vishnu-police-verification.pdf",
-  },
-  {
-    id: 5,
-    employee: "Suresh Kumar",
-    employeeCode: "CLT-SEC-26-001",
-    documentType: "Aadhaar Card",
-    documentNumber: "XXXX-XXXX-5678",
-    issueDate: "2021-05-05",
-    expiryDate: "",
-    status: "Verified",
-    fileName: "suresh-aadhaar.pdf",
-  },
-];
+import {
+  getDocuments,
+  getEmployees,
+  addDocument,
+  updateDocument,
+  deleteDocument,
+} from "../../data/employeeData";
 
 // =====================================================
 // DOCUMENT TYPES
@@ -117,7 +65,20 @@ const emptyForm = {
 // =====================================================
 
 function EmployeeDocuments() {
-  const [documents, setDocuments] = useState(initialDocuments);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // =====================================================
+  // DATA FROM EMPLOYEE DATA
+  // =====================================================
+
+  const [documents, setDocuments] = useState(() => getDocuments());
+
+  const [employees, setEmployees] = useState(() => getEmployees());
+
+  // =====================================================
+  // UI STATE
+  // =====================================================
 
   const [search, setSearch] = useState("");
 
@@ -129,11 +90,55 @@ function EmployeeDocuments() {
 
   const [viewDocument, setViewDocument] = useState(null);
 
-  const [deleteDocument, setDeleteDocument] = useState(null);
+  const [deleteDocumentState, setDeleteDocumentState] = useState(null);
 
   const [openMenu, setOpenMenu] = useState(null);
 
   const [formData, setFormData] = useState(emptyForm);
+
+  // =====================================================
+  // REFRESH DATA
+  // =====================================================
+
+  const refreshData = () => {
+    setDocuments(getDocuments());
+    setEmployees(getEmployees());
+  };
+
+  // =====================================================
+  // HANDLE NAVIGATION FROM EMPLOYEE DETAILS
+  // =====================================================
+
+  useEffect(() => {
+    const state = location.state;
+
+    if (!state?.openAddDocument) {
+      return;
+    }
+
+    setEditingDocument(null);
+
+    setFormData({
+      employee: state.employee || "",
+      employeeCode: state.employeeCode || "",
+      documentType: "",
+      documentNumber: "",
+      issueDate: "",
+      expiryDate: "",
+      fileName: "",
+    });
+
+    setOpenMenu(null);
+    setViewDocument(null);
+    setDeleteDocumentState(null);
+    setShowForm(true);
+
+    // Clear navigation state so refresh/back does not reopen modal
+    navigate(location.pathname, {
+      replace: true,
+      state: {},
+    });
+  }, [location.state, location.pathname, navigate]);
 
   // =====================================================
   // FILTER
@@ -142,14 +147,33 @@ function EmployeeDocuments() {
   const filteredDocuments = documents.filter((document) => {
     const searchValue = search.trim().toLowerCase();
 
+    const employeeName = (
+      document.employeeName ||
+      document.employee ||
+      ""
+    ).toLowerCase();
+
+    const employeeCode = (
+      document.employeeCode || ""
+    ).toLowerCase();
+
+    const documentType = (
+      document.documentType || ""
+    ).toLowerCase();
+
+    const documentNumber = (
+      document.documentNumber || ""
+    ).toLowerCase();
+
     const matchesSearch =
-      document.employee.toLowerCase().includes(searchValue) ||
-      document.employeeCode.toLowerCase().includes(searchValue) ||
-      document.documentType.toLowerCase().includes(searchValue) ||
-      document.documentNumber.toLowerCase().includes(searchValue);
+      employeeName.includes(searchValue) ||
+      employeeCode.includes(searchValue) ||
+      documentType.includes(searchValue) ||
+      documentNumber.includes(searchValue);
 
     const matchesStatus =
-      statusFilter === "All" || document.status === statusFilter;
+      statusFilter === "All" ||
+      document.status === statusFilter;
 
     return matchesSearch && matchesStatus;
   });
@@ -159,18 +183,10 @@ function EmployeeDocuments() {
   // =====================================================
 
   const handleAddDocument = () => {
-    console.log("Add Document clicked");
-
     setEditingDocument(null);
 
     setFormData({
-      employee: "",
-      employeeCode: "",
-      documentType: "",
-      documentNumber: "",
-      issueDate: "",
-      expiryDate: "",
-      fileName: "",
+      ...emptyForm,
     });
 
     setOpenMenu(null);
@@ -182,18 +198,25 @@ function EmployeeDocuments() {
   // =====================================================
 
   const handleEditDocument = (document) => {
-    console.log("Edit Document clicked:", document);
-
     setEditingDocument(document);
 
     setFormData({
-      employee: document.employee || "",
-      employeeCode: document.employeeCode || "",
-      documentType: document.documentType || "",
-      documentNumber: document.documentNumber || "",
-      issueDate: document.issueDate || "",
-      expiryDate: document.expiryDate || "",
-      fileName: document.fileName || "",
+      employee:
+        document.employeeName ||
+        document.employee ||
+        "",
+      employeeCode:
+        document.employeeCode || "",
+      documentType:
+        document.documentType || "",
+      documentNumber:
+        document.documentNumber || "",
+      issueDate:
+        document.issueDate || "",
+      expiryDate:
+        document.expiryDate || "",
+      fileName:
+        document.fileName || "",
     });
 
     setOpenMenu(null);
@@ -210,6 +233,26 @@ function EmployeeDocuments() {
     setFormData((previous) => ({
       ...previous,
       [name]: value,
+    }));
+  };
+
+  // =====================================================
+  // EMPLOYEE CHANGE
+  // =====================================================
+
+  const handleEmployeeChange = (event) => {
+    const employeeName = event.target.value;
+
+    const selectedEmployee = employees.find(
+      (employee) =>
+        employee.name === employeeName
+    );
+
+    setFormData((previous) => ({
+      ...previous,
+      employee: employeeName,
+      employeeCode:
+        selectedEmployee?.employeeCode || "",
     }));
   };
 
@@ -237,13 +280,7 @@ function EmployeeDocuments() {
     setEditingDocument(null);
 
     setFormData({
-      employee: "",
-      employeeCode: "",
-      documentType: "",
-      documentNumber: "",
-      issueDate: "",
-      expiryDate: "",
-      fileName: "",
+      ...emptyForm,
     });
   };
 
@@ -263,68 +300,112 @@ function EmployeeDocuments() {
       return;
     }
 
+    // Find employee from employeeData
+    const selectedEmployee = employees.find(
+      (employee) =>
+        employee.name === formData.employee.trim()
+    );
+
+    // ===================================================
     // EDIT
+    // ===================================================
+
     if (editingDocument) {
-      setDocuments((previousDocuments) =>
-        previousDocuments.map((document) =>
-          document.id === editingDocument.id
-            ? {
-                ...document,
-                employee: formData.employee.trim(),
-                employeeCode: formData.employeeCode.trim(),
-                documentType: formData.documentType,
-                documentNumber: formData.documentNumber.trim(),
-                issueDate: formData.issueDate,
-                expiryDate: formData.expiryDate,
-                fileName:
-                  formData.fileName || document.fileName || "",
-              }
-            : document
-        )
-      );
+      updateDocument(editingDocument.id, {
+        employeeId:
+          editingDocument.employeeId ||
+          selectedEmployee?.id ||
+          null,
+
+        employeeName:
+          formData.employee.trim(),
+
+        employeeCode:
+          formData.employeeCode.trim(),
+
+        documentType:
+          formData.documentType,
+
+        documentNumber:
+          formData.documentNumber.trim(),
+
+        issueDate:
+          formData.issueDate,
+
+        expiryDate:
+          formData.expiryDate,
+
+        fileName:
+          formData.fileName ||
+          editingDocument.fileName ||
+          "",
+
+        status:
+          editingDocument.status || "Pending",
+      });
     }
 
+    // ===================================================
     // ADD
-    else {
-      const newDocument = {
-        id: Date.now(),
-        employee: formData.employee.trim(),
-        employeeCode: formData.employeeCode.trim(),
-        documentType: formData.documentType,
-        documentNumber: formData.documentNumber.trim(),
-        issueDate: formData.issueDate,
-        expiryDate: formData.expiryDate,
-        fileName: formData.fileName || "No file selected",
-        status: "Pending",
-      };
+    // ===================================================
 
-      setDocuments((previousDocuments) => [
-        ...previousDocuments,
-        newDocument,
-      ]);
+    else {
+      addDocument({
+        employeeId:
+          selectedEmployee?.id || null,
+
+        employeeName:
+          formData.employee.trim(),
+
+        employeeCode:
+          formData.employeeCode.trim(),
+
+        documentType:
+          formData.documentType,
+
+        documentNumber:
+          formData.documentNumber.trim(),
+
+        issueDate:
+          formData.issueDate,
+
+        expiryDate:
+          formData.expiryDate,
+
+        fileName:
+          formData.fileName ||
+          "No file selected",
+
+        status: "Pending",
+      });
     }
+
+    // Refresh from localStorage
+    refreshData();
 
     handleCloseForm();
   };
 
   // =====================================================
-  // VERIFY
+  // VERIFY / MARK PENDING
   // =====================================================
 
   const handleToggleVerification = (documentId) => {
-    setDocuments((previousDocuments) =>
-      previousDocuments.map((document) =>
-        document.id === documentId
-          ? {
-              ...document,
-              status:
-                document.status === "Verified"
-                  ? "Pending"
-                  : "Verified",
-            }
-          : document
-      )
+    const document = documents.find(
+      (item) =>
+        Number(item.id) === Number(documentId)
     );
+
+    if (!document) return;
+
+    updateDocument(documentId, {
+      status:
+        document.status === "Verified"
+          ? "Pending"
+          : "Verified",
+    });
+
+    refreshData();
 
     setOpenMenu(null);
   };
@@ -334,15 +415,13 @@ function EmployeeDocuments() {
   // =====================================================
 
   const handleDeleteDocument = () => {
-    if (!deleteDocument) return;
+    if (!deleteDocumentState) return;
 
-    setDocuments((previousDocuments) =>
-      previousDocuments.filter(
-        (document) => document.id !== deleteDocument.id
-      )
-    );
+    deleteDocument(deleteDocumentState.id);
 
-    setDeleteDocument(null);
+    refreshData();
+
+    setDeleteDocumentState(null);
     setOpenMenu(null);
   };
 
@@ -365,11 +444,13 @@ function EmployeeDocuments() {
   const totalDocuments = documents.length;
 
   const verifiedDocuments = documents.filter(
-    (document) => document.status === "Verified"
+    (document) =>
+      document.status === "Verified"
   ).length;
 
   const pendingDocuments = documents.filter(
-    (document) => document.status === "Pending"
+    (document) =>
+      document.status === "Pending"
   ).length;
 
   // =====================================================
@@ -381,15 +462,20 @@ function EmployeeDocuments() {
 
     const parsedDate = new Date(date);
 
-    if (Number.isNaN(parsedDate.getTime())) {
+    if (
+      Number.isNaN(parsedDate.getTime())
+    ) {
       return date;
     }
 
-    return parsedDate.toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
+    return parsedDate.toLocaleDateString(
+      "en-IN",
+      {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }
+    );
   };
 
   // =====================================================
@@ -398,19 +484,17 @@ function EmployeeDocuments() {
 
   return (
     <DashboardLayout>
-
       {/* =================================================
-          HEADER
+          PAGE HEADER
       ================================================= */}
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
         <div>
-          <h1 className="text-2xl font-bold text-[#111111]">
+          <h1 className="text-2xl font-bold text-gray-900">
             Employee Documents
           </h1>
 
-          <p className="mt-1 text-sm text-[#777777]">
+          <p className="mt-1 text-sm text-gray-500">
             Manage and verify employee documents.
           </p>
         </div>
@@ -418,12 +502,11 @@ function EmployeeDocuments() {
         <button
           type="button"
           onClick={handleAddDocument}
-          className="flex items-center justify-center gap-2 rounded-lg bg-[#C51F32] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#A91829]"
+          className="flex items-center justify-center gap-2 rounded-lg bg-[#C51F32] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A91829]"
         >
           <Plus size={18} />
           Add Document
         </button>
-
       </div>
 
       {/* =================================================
@@ -431,84 +514,68 @@ function EmployeeDocuments() {
       ================================================= */}
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-
         <SummaryCard
-          label="Total Documents"
+          icon={FileText}
+          title="Total Documents"
           value={totalDocuments}
-          icon={<FileText size={21} />}
-          iconClass="bg-[#FDF1F3] text-[#C51F32]"
         />
 
         <SummaryCard
-          label="Verified Documents"
+          icon={CheckCircle}
+          title="Verified"
           value={verifiedDocuments}
-          icon={<CheckCircle size={21} />}
-          iconClass="bg-green-50 text-green-600"
         />
 
         <SummaryCard
-          label="Pending Verification"
+          icon={Clock}
+          title="Pending"
           value={pendingDocuments}
-          icon={<Clock size={21} />}
-          iconClass="bg-orange-50 text-orange-600"
         />
-
       </div>
 
       {/* =================================================
-          TABLE
+          TABLE CARD
       ================================================= */}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        {/* FILTER BAR */}
 
-        {/* TABLE HEADER */}
+        <div className="flex flex-col gap-4 border-b border-gray-200 p-4 lg:flex-row lg:items-center lg:justify-between">
+          {/* SEARCH */}
 
-        <div className="flex flex-col gap-4 border-b border-[#EEEEEE] p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full lg:max-w-md">
+            <Search
+              size={18}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            />
 
-          <div>
-            <h2 className="text-base font-semibold text-[#111111]">
-              Documents
-            </h2>
-
-            <p className="mt-1 text-xs text-[#777777]">
-              View, verify and manage employee documents.
-            </p>
+            <input
+              type="text"
+              value={search}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+              placeholder="Search employee, code or document..."
+              className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
+            />
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          {/* STATUS FILTER */}
 
-            {/* SEARCH */}
-
-            <div className="relative w-full sm:w-72">
-
-              <Search
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]"
-              />
-
-              <input
-                type="text"
-                value={search}
-                onChange={(event) =>
-                  setSearch(event.target.value)
-                }
-                placeholder="Search documents..."
-                className="w-full rounded-lg border border-[#DDDDDD] py-2.5 pl-10 pr-4 text-sm text-[#333333] outline-none transition placeholder:text-[#999999] focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
-              />
-
-            </div>
-
-            {/* FILTER */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-gray-600">
+              Status:
+            </span>
 
             <select
               value={statusFilter}
               onChange={(event) =>
                 setStatusFilter(event.target.value)
               }
-              className="rounded-lg border border-[#DDDDDD] bg-white px-3 py-2.5 text-sm text-[#555555] outline-none focus:border-[#C51F32]"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
             >
               <option value="All">
-                All Status
+                All
               </option>
 
               <option value="Verified">
@@ -518,302 +585,260 @@ function EmployeeDocuments() {
               <option value="Pending">
                 Pending
               </option>
-
             </select>
-
           </div>
-
         </div>
 
-        {/* TABLE */}
+        {/* =================================================
+            TABLE
+        ================================================= */}
 
         <div className="overflow-x-auto">
-
-          <table className="w-full min-w-[1000px]">
-
-            <thead>
-
-              <tr className="border-b border-[#EEEEEE] bg-[#FAFAFA]">
-
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#777777]">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Employee
                 </th>
 
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#777777]">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Document
                 </th>
 
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#777777]">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Document Number
                 </th>
 
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#777777]">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Issue Date
                 </th>
 
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#777777]">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Expiry Date
                 </th>
 
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#777777]">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Status
                 </th>
 
-                <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-[#777777]">
+                <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Actions
                 </th>
-
               </tr>
-
             </thead>
 
-            <tbody>
+            <tbody className="divide-y divide-gray-200 bg-white">
+              {filteredDocuments.length > 0 ? (
+                filteredDocuments.map((document) => (
+                  <tr
+                    key={document.id}
+                    className="transition hover:bg-gray-50"
+                  >
+                    {/* EMPLOYEE */}
 
-              {filteredDocuments.map((document) => (
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-[#C51F32]">
+                          <User size={18} />
+                        </div>
 
-                <tr
-                  key={document.id}
-                  className="border-b border-[#F0F0F0] transition hover:bg-[#FCFCFC]"
-                >
+                        <div>
+                          <p className="text-sm font-semibold text-gray-900">
+                            {document.employeeName ||
+                              document.employee ||
+                              "—"}
+                          </p>
 
-                  {/* EMPLOYEE */}
-
-                  <td className="px-5 py-4">
-
-                    <div className="flex items-center gap-3">
-
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FDF1F3] text-[#C51F32]">
-                        <User size={16} />
+                          <p className="text-xs text-gray-500">
+                            {document.employeeCode ||
+                              "—"}
+                          </p>
+                        </div>
                       </div>
+                    </td>
 
-                      <div>
+                    {/* DOCUMENT */}
 
-                        <p className="text-sm font-semibold text-[#222222]">
-                          {document.employee}
-                        </p>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <FileText
+                          size={17}
+                          className="text-gray-400"
+                        />
 
-                        <p className="mt-0.5 text-xs text-[#888888]">
-                          {document.employeeCode ||
-                            "No employee code"}
-                        </p>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">
+                            {document.documentType}
+                          </p>
 
+                          <p className="text-xs text-gray-500">
+                            {document.fileName ||
+                              "No file"}
+                          </p>
+                        </div>
                       </div>
+                    </td>
 
-                    </div>
+                    {/* NUMBER */}
 
-                  </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-700">
+                      {document.documentNumber ||
+                        "—"}
+                    </td>
 
-                  {/* DOCUMENT */}
+                    {/* ISSUE DATE */}
 
-                  <td className="px-5 py-4">
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-700">
+                      {formatDate(
+                        document.issueDate
+                      )}
+                    </td>
 
-                    <div className="flex items-center gap-2">
+                    {/* EXPIRY DATE */}
 
-                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#FDF1F3] text-[#C51F32]">
-                        <FileText size={15} />
-                      </div>
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-700">
+                      {formatDate(
+                        document.expiryDate
+                      )}
+                    </td>
 
-                      <div>
+                    {/* STATUS */}
 
-                        <p className="text-sm font-medium text-[#333333]">
-                          {document.documentType}
-                        </p>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      {document.status ===
+                      "Verified" ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
+                          <CheckCircle
+                            size={13}
+                          />
+                          Verified
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-yellow-50 px-2.5 py-1 text-xs font-semibold text-yellow-700">
+                          <Clock size={13} />
+                          Pending
+                        </span>
+                      )}
+                    </td>
 
-                        <p className="mt-0.5 text-xs text-[#999999]">
-                          {document.fileName ||
-                            "No file attached"}
-                        </p>
+                    {/* ACTIONS */}
 
-                      </div>
-
-                    </div>
-
-                  </td>
-
-                  {/* NUMBER */}
-
-                  <td className="px-5 py-4">
-                    <p className="text-sm text-[#555555]">
-                      {document.documentNumber}
-                    </p>
-                  </td>
-
-                  {/* ISSUE DATE */}
-
-                  <td className="px-5 py-4">
-
-                    <div className="flex items-center gap-2">
-
-                      <CalendarDays
-                        size={15}
-                        className="text-[#999999]"
-                      />
-
-                      <p className="text-sm text-[#555555]">
-                        {formatDate(document.issueDate)}
-                      </p>
-
-                    </div>
-
-                  </td>
-
-                  {/* EXPIRY DATE */}
-
-                  <td className="px-5 py-4">
-
-                    <p className="text-sm text-[#555555]">
-                      {document.expiryDate
-                        ? formatDate(document.expiryDate)
-                        : "No expiry"}
-                    </p>
-
-                  </td>
-
-                  {/* STATUS */}
-
-                  <td className="px-5 py-4">
-
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        document.status === "Verified"
-                          ? "bg-green-50 text-green-700"
-                          : "bg-orange-50 text-orange-700"
-                      }`}
-                    >
-                      {document.status}
-                    </span>
-
-                  </td>
-
-                  {/* ACTIONS */}
-
-                  <td className="relative px-5 py-4 text-right">
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenMenu(
-                          openMenu === document.id
-                            ? null
-                            : document.id
-                        )
-                      }
-                      className="rounded-lg p-2 text-[#777777] transition hover:bg-[#F5F5F5] hover:text-[#C51F32]"
-                    >
-                      <MoreVertical size={18} />
-                    </button>
-
-                    {openMenu === document.id && (
-
-                      <div className="absolute right-5 top-12 z-50 w-48 rounded-lg border border-[#E5E5E5] bg-white p-1.5 text-left shadow-xl">
-
-                        {/* VIEW */}
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setViewDocument(document);
-                            setOpenMenu(null);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-[#444444] hover:bg-[#F7F7F7]"
-                        >
-                          <Eye size={16} />
-                          View Document
-                        </button>
-
-                        {/* EDIT */}
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleEditDocument(document)
-                          }
-                          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-[#444444] hover:bg-[#F7F7F7]"
-                        >
-                          <Pencil size={16} />
-                          Edit
-                        </button>
-
-                        {/* VERIFY */}
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleToggleVerification(
+                    <td className="relative whitespace-nowrap px-6 py-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenMenu(
+                            openMenu ===
                               document.id
-                            )
-                          }
-                          className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm ${
-                            document.status === "Verified"
-                              ? "text-orange-600 hover:bg-orange-50"
-                              : "text-green-600 hover:bg-green-50"
-                          }`}
-                        >
-                          <ShieldCheck size={16} />
+                              ? null
+                              : document.id
+                          )
+                        }
+                        className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700"
+                      >
+                        <MoreVertical
+                          size={18}
+                        />
+                      </button>
 
-                          {document.status === "Verified"
-                            ? "Mark Pending"
-                            : "Verify Document"}
-                        </button>
+                      {openMenu ===
+                        document.id && (
+                        <div className="absolute right-6 top-12 z-30 w-48 rounded-lg border border-gray-200 bg-white py-1 text-left shadow-lg">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setViewDocument(
+                                document
+                              );
+                              setOpenMenu(null);
+                            }}
+                            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+                          >
+                            <Eye size={16} />
+                            View
+                          </button>
 
-                        {/* DELETE */}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleEditDocument(
+                                document
+                              )
+                            }
+                            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+                          >
+                            <Pencil
+                              size={16}
+                            />
+                            Edit
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDeleteDocument(document);
-                            setOpenMenu(null);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-[#C51F32] hover:bg-[#FDF1F3]"
-                        >
-                          <Trash2 size={16} />
-                          Delete
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleToggleVerification(
+                                document.id
+                              )
+                            }
+                            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+                          >
+                            <ShieldCheck
+                              size={16}
+                            />
+                            {document.status ===
+                            "Verified"
+                              ? "Mark Pending"
+                              : "Verify"}
+                          </button>
 
-                      </div>
-
-                    )}
-
-                  </td>
-
-                </tr>
-
-              ))}
-
-              {filteredDocuments.length === 0 && (
-
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDeleteDocumentState(
+                                document
+                              );
+                              setOpenMenu(
+                                null
+                              );
+                            }}
+                            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2
+                              size={16}
+                            />
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              ) : (
                 <tr>
-
                   <td
                     colSpan="7"
-                    className="px-5 py-12 text-center"
+                    className="px-6 py-12 text-center"
                   >
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                        <FileText size={22} />
+                      </div>
 
-                    <FileText
-                      size={35}
-                      className="mx-auto mb-3 text-gray-300"
-                    />
+                      <p className="text-sm font-semibold text-gray-900">
+                        No documents found
+                      </p>
 
-                    <p className="text-sm font-medium text-[#555555]">
-                      No documents found
-                    </p>
-
-                    <p className="mt-1 text-xs text-[#999999]">
-                      Try changing your search or filter.
-                    </p>
-
+                      <p className="mt-1 text-sm text-gray-500">
+                        Try changing your search
+                        or filter.
+                      </p>
+                    </div>
                   </td>
-
                 </tr>
-
               )}
-
             </tbody>
-
           </table>
-
         </div>
-
       </div>
 
       {/* =================================================
@@ -821,85 +846,82 @@ function EmployeeDocuments() {
       ================================================= */}
 
       {showForm && (
-
-        <div
-          className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 px-4"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              handleCloseForm();
-            }
-          }}
-        >
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl">
-
             {/* MODAL HEADER */}
 
-            <div className="flex items-center justify-between border-b border-[#EEEEEE] px-6 py-4">
-
+            <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
               <div>
-
-                <h2 className="text-lg font-semibold text-[#111111]">
+                <h2 className="text-lg font-bold text-gray-900">
                   {editingDocument
                     ? "Edit Document"
                     : "Add Document"}
                 </h2>
 
-                <p className="mt-1 text-xs text-[#888888]">
+                <p className="mt-1 text-sm text-gray-500">
                   {editingDocument
                     ? "Update employee document details."
-                    : "Add a new employee document."}
+                    : "Add a new document for an employee."}
                 </p>
-
               </div>
 
               <button
                 type="button"
                 onClick={handleCloseForm}
-                className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
               >
-                <X size={19} />
+                <X size={20} />
               </button>
-
             </div>
 
             {/* FORM */}
 
             <form
               onSubmit={handleSaveDocument}
-              className="p-6"
+              className="space-y-5 p-6"
             >
+              {/* EMPLOYEE */}
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-                {/* EMPLOYEE */}
-
                 <div>
-
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-[#777777]">
-                    Employee Name
-                    <span className="ml-1 text-[#C51F32]">
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Employee
+                    <span className="text-red-500">
                       *
                     </span>
                   </label>
 
-                  <input
-                    type="text"
+                  <select
                     name="employee"
                     value={formData.employee}
-                    onChange={handleFormChange}
-                    placeholder="Enter employee name"
-                    required
-                    className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm text-[#333333] outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
-                  />
+                    onChange={handleEmployeeChange}
+                    disabled={Boolean(
+                      editingDocument
+                    )}
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32] disabled:bg-gray-100"
+                  >
+                    <option value="">
+                      Select Employee
+                    </option>
 
+                    {employees.map(
+                      (employee) => (
+                        <option
+                          key={employee.id}
+                          value={employee.name}
+                        >
+                          {employee.name} (
+                          {employee.employeeCode})
+                        </option>
+                      )
+                    )}
+                  </select>
                 </div>
 
                 {/* EMPLOYEE CODE */}
 
                 <div>
-
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-[#777777]">
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Employee Code
                   </label>
 
@@ -908,55 +930,54 @@ function EmployeeDocuments() {
                     name="employeeCode"
                     value={formData.employeeCode}
                     onChange={handleFormChange}
-                    placeholder="Employee code"
-                    className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm text-[#333333] outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
+                    readOnly
+                    className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-600 outline-none"
                   />
-
                 </div>
+              </div>
 
-                {/* DOCUMENT TYPE */}
+              {/* DOCUMENT TYPE / NUMBER */}
 
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div>
-
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-[#777777]">
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Document Type
-                    <span className="ml-1 text-[#C51F32]">
+                    <span className="text-red-500">
                       *
                     </span>
                   </label>
 
                   <select
                     name="documentType"
-                    value={formData.documentType}
-                    onChange={handleFormChange}
-                    required
-                    className="w-full rounded-lg border border-[#DDDDDD] bg-white px-3 py-2.5 text-sm text-[#333333] outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
+                    value={
+                      formData.documentType
+                    }
+                    onChange={
+                      handleFormChange
+                    }
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
                   >
-
                     <option value="">
-                      Select document type
+                      Select Document
                     </option>
 
-                    {documentTypes.map((type) => (
-                      <option
-                        key={type}
-                        value={type}
-                      >
-                        {type}
-                      </option>
-                    ))}
-
+                    {documentTypes.map(
+                      (type) => (
+                        <option
+                          key={type}
+                          value={type}
+                        >
+                          {type}
+                        </option>
+                      )
+                    )}
                   </select>
-
                 </div>
 
-                {/* DOCUMENT NUMBER */}
-
                 <div>
-
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-[#777777]">
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Document Number
-                    <span className="ml-1 text-[#C51F32]">
+                    <span className="text-red-500">
                       *
                     </span>
                   </label>
@@ -964,106 +985,118 @@ function EmployeeDocuments() {
                   <input
                     type="text"
                     name="documentNumber"
-                    value={formData.documentNumber}
-                    onChange={handleFormChange}
+                    value={
+                      formData.documentNumber
+                    }
+                    onChange={
+                      handleFormChange
+                    }
                     placeholder="Enter document number"
-                    required
-                    className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm text-[#333333] outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
                   />
-
                 </div>
+              </div>
 
-                {/* ISSUE DATE */}
+              {/* DATES */}
 
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div>
-
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-[#777777]">
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Issue Date
                   </label>
 
-                  <input
-                    type="date"
-                    name="issueDate"
-                    value={formData.issueDate}
-                    onChange={handleFormChange}
-                    className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm text-[#333333] outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
-                  />
+                  <div className="relative">
+                    <CalendarDays
+                      size={17}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    />
 
+                    <input
+                      type="date"
+                      name="issueDate"
+                      value={
+                        formData.issueDate
+                      }
+                      onChange={
+                        handleFormChange
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 pl-10 text-sm outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
+                    />
+                  </div>
                 </div>
 
-                {/* EXPIRY DATE */}
-
                 <div>
-
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-[#777777]">
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Expiry Date
                   </label>
 
-                  <input
-                    type="date"
-                    name="expiryDate"
-                    value={formData.expiryDate}
-                    onChange={handleFormChange}
-                    className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm text-[#333333] outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
-                  />
+                  <div className="relative">
+                    <CalendarDays
+                      size={17}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    />
 
+                    <input
+                      type="date"
+                      name="expiryDate"
+                      value={
+                        formData.expiryDate
+                      }
+                      onChange={
+                        handleFormChange
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 pl-10 text-sm outline-none focus:border-[#C51F32] focus:ring-1 focus:ring-[#C51F32]"
+                    />
+                  </div>
                 </div>
-
-                {/* FILE */}
-
-                <div className="md:col-span-2">
-
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-[#777777]">
-                    Document File
-                  </label>
-
-                  <input
-                    type="file"
-                    onChange={handleFileChange}
-                    className="block w-full rounded-lg border border-[#DDDDDD] bg-white text-sm text-[#555555] file:mr-4 file:border-0 file:bg-[#FDF1F3] file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-[#C51F32] hover:file:bg-[#FBE7EA]"
-                  />
-
-                  {formData.fileName && (
-
-                    <p className="mt-2 text-xs text-gray-500">
-                      Selected: {formData.fileName}
-                    </p>
-
-                  )}
-
-                </div>
-
               </div>
 
-              {/* BUTTONS */}
+              {/* FILE */}
 
-              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Document File
+                </label>
 
+                <input
+                  type="file"
+                  onChange={handleFileChange}
+                  className="block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-600 file:mr-4 file:border-0 file:bg-gray-100 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-gray-700"
+                />
+
+                {formData.fileName && (
+                  <p className="mt-2 text-xs text-gray-500">
+                    Selected file:{" "}
+                    <span className="font-medium text-gray-700">
+                      {formData.fileName}
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              {/* ACTIONS */}
+
+              <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
                 <button
                   type="button"
                   onClick={handleCloseForm}
-                  className="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                  className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
                 >
                   Cancel
                 </button>
 
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#C51F32] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#A91829]"
+                  className="rounded-lg bg-[#C51F32] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A91829]"
                 >
                   {editingDocument
                     ? "Update Document"
-                    : "Add Document"}
+                    : "Save Document"}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         </div>
-
       )}
 
       {/* =================================================
@@ -1071,218 +1104,185 @@ function EmployeeDocuments() {
       ================================================= */}
 
       {viewDocument && (
-
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 px-4">
-
-          <div className="w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-2xl">
-
-            <div className="flex items-center justify-between border-b border-[#EEEEEE] px-6 py-4">
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
               <div>
-
-                <h2 className="text-lg font-semibold text-[#111111]">
-                  {viewDocument.documentType}
+                <h2 className="text-lg font-bold text-gray-900">
+                  Document Details
                 </h2>
 
-                <p className="mt-1 text-xs text-gray-500">
-                  {viewDocument.employee} •{" "}
-                  {viewDocument.employeeCode}
+                <p className="mt-1 text-sm text-gray-500">
+                  View document information.
                 </p>
-
               </div>
 
               <button
                 type="button"
-                onClick={() => setViewDocument(null)}
-                className="rounded-lg p-2 text-gray-400 hover:bg-gray-100"
+                onClick={() =>
+                  setViewDocument(null)
+                }
+                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
               >
-                <X size={19} />
+                <X size={20} />
               </button>
-
             </div>
 
-            <div className="p-6">
+            <div className="space-y-4 p-6">
+              <DocumentDetail
+                icon={User}
+                label="Employee"
+                value={
+                  viewDocument.employeeName ||
+                  viewDocument.employee
+                }
+              />
 
-              <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed border-[#D9D9D9] bg-[#FAFAFA]">
+              <DocumentDetail
+                icon={FileText}
+                label="Document Type"
+                value={
+                  viewDocument.documentType
+                }
+              />
 
-                <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#FDF1F3] text-[#C51F32]">
-                  <FileText size={30} />
+              <DocumentDetail
+                icon={ShieldCheck}
+                label="Document Number"
+                value={
+                  viewDocument.documentNumber
+                }
+              />
+
+              <DocumentDetail
+                icon={CalendarDays}
+                label="Issue Date"
+                value={formatDate(
+                  viewDocument.issueDate
+                )}
+              />
+
+              <DocumentDetail
+                icon={CalendarDays}
+                label="Expiry Date"
+                value={formatDate(
+                  viewDocument.expiryDate
+                )}
+              />
+
+              <DocumentDetail
+                icon={FileText}
+                label="File"
+                value={
+                  viewDocument.fileName ||
+                  "No file"
+                }
+              />
+
+              <div className="flex items-center justify-between rounded-lg bg-gray-50 p-4">
+                <div className="flex items-center gap-3">
+                  {viewDocument.status ===
+                  "Verified" ? (
+                    <CheckCircle
+                      size={20}
+                      className="text-green-600"
+                    />
+                  ) : (
+                    <AlertTriangle
+                      size={20}
+                      className="text-yellow-600"
+                    />
+                  )}
+
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      Verification Status
+                    </p>
+
+                    <p className="text-sm text-gray-500">
+                      {viewDocument.status}
+                    </p>
+                  </div>
                 </div>
 
-                <h3 className="mt-4 text-base font-semibold text-[#333333]">
-                  {viewDocument.fileName ||
-                    "No document file"}
-                </h3>
-
-                <p className="mt-1 text-sm text-gray-500">
-                  Document preview
-                </p>
-
-                <span
-                  className={`mt-3 rounded-full px-3 py-1 text-xs font-semibold ${
-                    viewDocument.status === "Verified"
-                      ? "bg-green-50 text-green-700"
-                      : "bg-orange-50 text-orange-700"
-                  }`}
-                >
-                  {viewDocument.status}
-                </span>
-
+                {viewDocument.fileName && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleDownload(
+                        viewDocument
+                      )
+                    }
+                    className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                  >
+                    <Download size={16} />
+                    Download
+                  </button>
+                )}
               </div>
-
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-                <DocumentDetail
-                  label="Document Number"
-                  value={viewDocument.documentNumber}
-                />
-
-                <DocumentDetail
-                  label="Issue Date"
-                  value={
-                    viewDocument.issueDate
-                      ? formatDisplayDate(
-                          viewDocument.issueDate
-                        )
-                      : "Not provided"
-                  }
-                />
-
-                <DocumentDetail
-                  label="Expiry Date"
-                  value={
-                    viewDocument.expiryDate
-                      ? formatDisplayDate(
-                          viewDocument.expiryDate
-                        )
-                      : "No expiry"
-                  }
-                />
-
-                <DocumentDetail
-                  label="Employee"
-                  value={viewDocument.employee}
-                />
-
-              </div>
-
-              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-
-                <button
-                  type="button"
-                  onClick={() => setViewDocument(null)}
-                  className="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
-                >
-                  Close
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleDownload(viewDocument)
-                  }
-                  className="flex items-center justify-center gap-2 rounded-lg bg-[#C51F32] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#A91829]"
-                >
-                  <Download size={17} />
-                  Download
-                </button>
-
-              </div>
-
             </div>
-
           </div>
-
         </div>
-
       )}
 
       {/* =================================================
           DELETE MODAL
       ================================================= */}
 
-      {deleteDocument && (
-
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 px-4">
-
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
-
-            <div className="flex items-start justify-between">
-
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
-                <AlertTriangle size={22} />
+      {deleteDocumentState && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white shadow-2xl">
+            <div className="p-6">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-[#C51F32]">
+                <Trash2 size={22} />
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setDeleteDocument(null)
-                }
-                className="rounded-lg p-2 text-gray-400 hover:bg-gray-100"
-              >
-                <X size={19} />
-              </button>
-
-            </div>
-
-            <div className="mt-4">
-
-              <h2 className="text-lg font-semibold text-[#111111]">
+              <h2 className="text-center text-lg font-bold text-gray-900">
                 Delete Document?
               </h2>
 
-              <p className="mt-2 text-sm leading-6 text-gray-500">
-
+              <p className="mt-2 text-center text-sm text-gray-500">
                 Are you sure you want to delete{" "}
-
                 <span className="font-semibold text-gray-700">
-                  {deleteDocument.documentType}
+                  {
+                    deleteDocumentState.documentType
+                  }
                 </span>{" "}
-
                 for{" "}
-
                 <span className="font-semibold text-gray-700">
-                  {deleteDocument.employee}
+                  {deleteDocumentState.employeeName ||
+                    deleteDocumentState.employee}
                 </span>
-                ?
-
+                ? This action cannot be undone.
               </p>
 
-              <p className="mt-2 text-xs text-gray-400">
-                This action cannot be undone.
-              </p>
+              <div className="mt-6 flex justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDeleteDocumentState(
+                      null
+                    )
+                  }
+                  className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
 
+                <button
+                  type="button"
+                  onClick={
+                    handleDeleteDocument
+                  }
+                  className="rounded-lg bg-[#C51F32] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A91829]"
+                >
+                  Delete
+                </button>
+              </div>
             </div>
-
-            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-
-              <button
-                type="button"
-                onClick={() =>
-                  setDeleteDocument(null)
-                }
-                className="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDeleteDocument}
-                className="flex items-center justify-center gap-2 rounded-lg bg-[#C51F32] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#A91829]"
-              >
-                <Trash2 size={17} />
-                Delete Document
-              </button>
-
-            </div>
-
           </div>
-
         </div>
-
       )}
-
     </DashboardLayout>
   );
 }
@@ -1292,36 +1292,27 @@ function EmployeeDocuments() {
 // =====================================================
 
 function SummaryCard({
-  label,
+  icon: Icon,
+  title,
   value,
-  icon,
-  iconClass,
 }) {
   return (
-    <div className="rounded-xl border border-[#E5E5E5] bg-white p-5 shadow-sm">
-
+    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
-
         <div>
-
-          <p className="text-sm text-[#777777]">
-            {label}
+          <p className="text-sm font-medium text-gray-500">
+            {title}
           </p>
 
-          <p className="mt-2 text-2xl font-bold text-[#111111]">
+          <p className="mt-1 text-2xl font-bold text-gray-900">
             {value}
           </p>
-
         </div>
 
-        <div
-          className={`flex h-11 w-11 items-center justify-center rounded-lg ${iconClass}`}
-        >
-          {icon}
+        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-red-50 text-[#C51F32]">
+          <Icon size={21} />
         </div>
-
       </div>
-
     </div>
   );
 }
@@ -1330,40 +1321,29 @@ function SummaryCard({
 // DOCUMENT DETAIL
 // =====================================================
 
-function DocumentDetail({ label, value }) {
+function DocumentDetail({
+  icon: Icon,
+  label,
+  value,
+}) {
   return (
-    <div className="rounded-lg border border-[#EEEEEE] bg-[#FAFAFA] p-3">
+    <div className="flex items-center gap-3 rounded-lg border border-gray-200 p-4">
+      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-50 text-gray-500">
+        <Icon size={18} />
+      </div>
 
-      <p className="text-xs font-medium uppercase tracking-wide text-[#999999]">
-        {label}
-      </p>
+      <div>
+        <p className="text-xs font-medium text-gray-500">
+          {label}
+        </p>
 
-      <p className="mt-1 text-sm font-medium text-[#333333]">
-        {value}
-      </p>
-
+        <p className="mt-0.5 text-sm font-semibold text-gray-900">
+          {value || "—"}
+        </p>
+      </div>
     </div>
   );
 }
 
-// =====================================================
-// DATE DISPLAY
-// =====================================================
-
-function formatDisplayDate(date) {
-  if (!date) return "—";
-
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return date;
-  }
-
-  return parsedDate.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 export default EmployeeDocuments;
+

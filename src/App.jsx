@@ -12,6 +12,7 @@ import EmployeeDetails from "./pages/employees/EmployeeDetails";
 import EditEmployee from "./pages/employees/EditEmployee";
 import EmployeeDocuments from "./pages/employees/EmployeeDocuments";
 import EmployeeWithdrawals from "./pages/employees/EmployeeWithdrawals";
+import EmployeeApprovalRequests from "./pages/employees/EmployeeApprovalRequests";
 
 // Branch / Venue Management
 import Branches from "./pages/branch-venue/Branches";
@@ -181,6 +182,19 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+  path="/employees/approval-requests"
+  element={
+    <ProtectedRoute
+      allowedRoles={[
+        ROLES.SUPER_ADMIN,
+        ROLES.HR_EXECUTIVE,
+      ]}
+    >
+      <EmployeeApprovalRequests />
+    </ProtectedRoute>
+  }
+/>
           {/* =================================================
               BRANCH / VENUE MANAGEMENT
           ================================================= */}
