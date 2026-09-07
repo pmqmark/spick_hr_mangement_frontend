@@ -9,6 +9,9 @@ import ManualAttendance from "../components/Attendance/ManualAttendance";
 function Attendance() {
   const [manualAttendanceOpen, setManualAttendanceOpen] = useState(false);
 
+  // Default date = today
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
   return (
     <DashboardLayout>
       <PageHeader
@@ -17,7 +20,6 @@ function Attendance() {
       />
 
       <div className="space-y-6">
-
         {/* Manual Attendance Button */}
         <div className="flex justify-end">
           <button
@@ -29,12 +31,14 @@ function Attendance() {
           </button>
         </div>
 
-        <AttendanceStats />
+        <AttendanceStats selectedDate={selectedDate} />
 
-        <AttendanceFilters />
+        <AttendanceFilters
+          selectedDate={selectedDate}
+          onDateChange={setSelectedDate}
+        />
 
-        <AttendanceTable />
-
+        <AttendanceTable selectedDate={selectedDate} />
       </div>
 
       {/* Manual Attendance Modal */}
@@ -42,7 +46,6 @@ function Attendance() {
         isOpen={manualAttendanceOpen}
         onClose={() => setManualAttendanceOpen(false)}
       />
-
     </DashboardLayout>
   );
 }

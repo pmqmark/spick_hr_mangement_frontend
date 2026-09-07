@@ -1,16 +1,28 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Eye, MapPin } from "lucide-react";
 import AttendanceDetail from "./AttendanceDetail";
+import { formatDateForApi } from "../Hooks/hooks";
+
+/*
+|--------------------------------------------------------------------------
+| Dummy Attendance Data
+|--------------------------------------------------------------------------
+| In the future this data will come from the API.
+|
+| Date format: YYYY-MM-DD
+|--------------------------------------------------------------------------
+*/
 
 const attendanceData = [
+  // TODAY - 7 Sep 2026
   {
     id: 1,
     employee: "Arun Kumar",
     code: "KOC-SEC-26-001",
     location: "Kochi Venue",
-    date: "28 Aug 2026",
+    date: "2026-09-07",
     checkIn: "08:58 AM",
-    checkOut: "06:02 PM",
+    checkOut: "—",
     status: "Present",
   },
   {
@@ -18,9 +30,9 @@ const attendanceData = [
     employee: "Rahul Thomas",
     code: "KOC-SEC-26-002",
     location: "Kochi Venue",
-    date: "28 Aug 2026",
+    date: "2026-09-07",
     checkIn: "09:18 AM",
-    checkOut: "06:05 PM",
+    checkOut: "—",
     status: "Late",
   },
   {
@@ -28,7 +40,7 @@ const attendanceData = [
     employee: "Vishnu Raj",
     code: "KOC-SEC-26-003",
     location: "Trivandrum Venue",
-    date: "28 Aug 2026",
+    date: "2026-09-07",
     checkIn: "—",
     checkOut: "—",
     status: "Absent",
@@ -38,9 +50,9 @@ const attendanceData = [
     employee: "Nikhil Joseph",
     code: "KOC-SEC-26-004",
     location: "Kochi Venue",
-    date: "28 Aug 2026",
+    date: "2026-09-07",
     checkIn: "09:05 AM",
-    checkOut: "01:15 PM",
+    checkOut: "—",
     status: "Half Day",
   },
   {
@@ -48,12 +60,65 @@ const attendanceData = [
     employee: "Sanjay Mohan",
     code: "KOC-SEC-26-005",
     location: "Calicut Venue",
-    date: "28 Aug 2026",
+    date: "2026-09-07",
+    checkIn: "—",
+    checkOut: "—",
+    status: "Weekly Off",
+  },
+
+  // PREVIOUS DATE - 28 Aug 2026
+  {
+    id: 6,
+    employee: "Arun Kumar",
+    code: "KOC-SEC-26-001",
+    location: "Kochi Venue",
+    date: "2026-08-28",
+    checkIn: "08:58 AM",
+    checkOut: "06:02 PM",
+    status: "Present",
+  },
+  {
+    id: 7,
+    employee: "Rahul Thomas",
+    code: "KOC-SEC-26-002",
+    location: "Kochi Venue",
+    date: "2026-08-28",
+    checkIn: "09:18 AM",
+    checkOut: "06:05 PM",
+    status: "Late",
+  },
+  {
+    id: 8,
+    employee: "Vishnu Raj",
+    code: "KOC-SEC-26-003",
+    location: "Trivandrum Venue",
+    date: "2026-08-28",
+    checkIn: "—",
+    checkOut: "—",
+    status: "Absent",
+  },
+  {
+    id: 9,
+    employee: "Nikhil Joseph",
+    code: "KOC-SEC-26-004",
+    location: "Kochi Venue",
+    date: "2026-08-28",
+    checkIn: "09:05 AM",
+    checkOut: "01:15 PM",
+    status: "Half Day",
+  },
+  {
+    id: 10,
+    employee: "Sanjay Mohan",
+    code: "KOC-SEC-26-005",
+    location: "Calicut Venue",
+    date: "2026-08-28",
     checkIn: "—",
     checkOut: "—",
     status: "Weekly Off",
   },
 ];
+
 const statusStyles = {
   Present: "bg-green-50 text-green-700",
   Absent: "bg-red-50 text-red-700",
@@ -62,8 +127,49 @@ const statusStyles = {
   "Weekly Off": "bg-gray-100 text-gray-600",
 };
 
-function AttendanceTable() {
+function formatDisplayDate(date) {
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function isToday(date) {
+  const today = new Date();
+
+  return (
+    date.getFullYear() === today.getFullYear() &&
+    date.getMonth() === today.getMonth() &&
+    date.getDate() === today.getDate()
+  );
+}
+
+function AttendanceTable({ selectedDate }) {
   const [selectedAttendance, setSelectedAttendance] = useState(null);
+
+  /*
+  |--------------------------------------------------------------------------
+  | Filter attendance based on selected date
+  |--------------------------------------------------------------------------
+  */
+
+  const filteredAttendance = useMemo(() => {
+    if (!selectedDate) {
+      return [];
+    }
+
+    const dateToFilter = formatDateForApi(selectedDate);
+
+    return attendanceData.filter(
+      (employee) => employee.date === dateToFilter
+    );
+  }, [selectedDate]);
+
+  const displayDate = selectedDate
+    ? formatDisplayDate(selectedDate)
+    : "";
+
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
       {/* Header */}
@@ -74,12 +180,14 @@ function AttendanceTable() {
           </h2>
 
           <p className="mt-1 text-xs text-gray-500">
-            Today's employee attendance
+            {selectedDate && isToday(selectedDate)
+              ? "Today's employee attendance"
+              : `Employee attendance for ${displayDate}`}
           </p>
         </div>
 
         <span className="text-sm text-gray-500">
-          {attendanceData.length} Records
+          {filteredAttendance.length} Records
         </span>
       </div>
 
@@ -119,69 +227,84 @@ function AttendanceTable() {
           </thead>
 
           <tbody className="divide-y divide-gray-100">
-            {attendanceData.map((employee) => (
-              <tr key={employee.id} className="transition hover:bg-gray-50">
-                {/* Employee */}
-                <td className="px-5 py-4">
-                  <div>
-                    <p className="text-sm font-medium text-[#111111]">
-                      {employee.employee}
-                    </p>
+            {filteredAttendance.length > 0 ? (
+              filteredAttendance.map((employee) => (
+                <tr
+                  key={employee.id}
+                  className="transition hover:bg-gray-50"
+                >
+                  {/* Employee */}
+                  <td className="px-5 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-[#111111]">
+                        {employee.employee}
+                      </p>
 
-                    <p className="mt-0.5 text-xs text-gray-500">
-                      {employee.code}
-                    </p>
-                  </div>
-                </td>
+                      <p className="mt-0.5 text-xs text-gray-500">
+                        {employee.code}
+                      </p>
+                    </div>
+                  </td>
 
-                {/* Location */}
-                <td className="px-5 py-4">
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <MapPin size={16} className="text-[#C51F32]" />
+                  {/* Location */}
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <MapPin size={16} className="text-[#C51F32]" />
+                      {employee.location}
+                    </div>
+                  </td>
 
-                    {employee.location}
-                  </div>
-                </td>
+                  {/* Date */}
+                  <td className="px-5 py-4 text-sm text-gray-600">
+                    {formatDisplayDate(
+                      new Date(`${employee.date}T00:00:00`)
+                    )}
+                  </td>
 
-                {/* Date */}
-                <td className="px-5 py-4 text-sm text-gray-600">
-                  {employee.date}
-                </td>
+                  {/* Check In */}
+                  <td className="px-5 py-4 text-sm text-gray-600">
+                    {employee.checkIn}
+                  </td>
 
-                {/* Check In */}
-                <td className="px-5 py-4 text-sm text-gray-600">
-                  {employee.checkIn}
-                </td>
+                  {/* Check Out */}
+                  <td className="px-5 py-4 text-sm text-gray-600">
+                    {employee.checkOut}
+                  </td>
 
-                {/* Check Out */}
-                <td className="px-5 py-4 text-sm text-gray-600">
-                  {employee.checkOut}
-                </td>
+                  {/* Status */}
+                  <td className="px-5 py-4">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                        statusStyles[employee.status]
+                      }`}
+                    >
+                      {employee.status}
+                    </span>
+                  </td>
 
-                {/* Status */}
-                <td className="px-5 py-4">
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                      statusStyles[employee.status]
-                    }`}
-                  >
-                    {employee.status}
-                  </span>
-                </td>
-
-                {/* Action */}
-                <td className="px-5 py-4 text-right">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedAttendance(employee)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 transition hover:border-[#C51F32] hover:bg-[#FDF1F3] hover:text-[#C51F32]"
-                  >
-                    <Eye size={15} />
-                    View
-                  </button>
+                  {/* Action */}
+                  <td className="px-5 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAttendance(employee)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 transition hover:border-[#C51F32] hover:bg-[#FDF1F3] hover:text-[#C51F32]"
+                    >
+                      <Eye size={15} />
+                      View
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan="7"
+                  className="px-5 py-12 text-center text-sm text-gray-500"
+                >
+                  No attendance records found for {displayDate}.
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
@@ -189,7 +312,8 @@ function AttendanceTable() {
       {/* Footer */}
       <div className="flex items-center justify-between border-t border-gray-200 px-5 py-3">
         <p className="text-xs text-gray-500">
-          Showing {attendanceData.length} of {attendanceData.length} records
+          Showing {filteredAttendance.length} of{" "}
+          {filteredAttendance.length} records
         </p>
 
         <div className="flex items-center gap-1">
@@ -216,6 +340,8 @@ function AttendanceTable() {
           </button>
         </div>
       </div>
+
+      {/* Attendance Detail Modal */}
       {selectedAttendance && (
         <AttendanceDetail
           attendance={selectedAttendance}

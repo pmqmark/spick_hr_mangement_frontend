@@ -9,11 +9,13 @@ import {
   Check,
   X,
   Filter,
+  CalendarDays,
 } from "lucide-react";
 import DashboardLayout from "../layout/DashboardLayout";
 import PageHeader from "../layout/PageHeader";
+import { formatDateForApi } from "../Hooks/hooks";
 
-function ClientApproval() {
+function ClientApproval({ selectedDate, onDateChange }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [locationFilter, setLocationFilter] = useState("All");
@@ -24,7 +26,7 @@ function ClientApproval() {
       employeeId: "EMP-001",
       employee: "Arun Kumar",
       location: "Chennai Central",
-      date: "01 Sep 2026",
+      date: "2026-09-01",
       checkIn: "09:02 AM",
       checkOut: "06:01 PM",
       status: "Pending Approval",
@@ -34,7 +36,7 @@ function ClientApproval() {
       employeeId: "EMP-002",
       employee: "Suresh Raj",
       location: "Chennai Central",
-      date: "01 Sep 2026",
+      date: "2026-09-01",
       checkIn: "09:08 AM",
       checkOut: "06:05 PM",
       status: "Pending Approval",
@@ -44,7 +46,7 @@ function ClientApproval() {
       employeeId: "EMP-003",
       employee: "Vijay Kumar",
       location: "OMR Site",
-      date: "01 Sep 2026",
+      date: "2026-09-01",
       checkIn: "09:15 AM",
       checkOut: "06:02 PM",
       status: "Pending Approval",
@@ -54,7 +56,7 @@ function ClientApproval() {
       employeeId: "EMP-004",
       employee: "Ramesh Babu",
       location: "OMR Site",
-      date: "31 Aug 2026",
+      date: "2026-08-31",
       checkIn: "09:05 AM",
       checkOut: "06:00 PM",
       status: "Approved",
@@ -64,7 +66,7 @@ function ClientApproval() {
       employeeId: "EMP-005",
       employee: "Praveen Kumar",
       location: "Guindy Office",
-      date: "31 Aug 2026",
+      date: "2026-08-31",
       checkIn: "09:12 AM",
       checkOut: "06:10 PM",
       status: "Approved",
@@ -74,32 +76,68 @@ function ClientApproval() {
       employeeId: "EMP-006",
       employee: "Manoj S",
       location: "Guindy Office",
-      date: "31 Aug 2026",
+      date: "2026-08-31",
       checkIn: "09:35 AM",
       checkOut: "05:55 PM",
       status: "Rejected",
     },
   ]);
 
-  const locations = [...new Set(records.map((record) => record.location))];
+  /*
+   * Convert the selected Date object into YYYY-MM-DD.
+   *
+   * This is the value that will eventually be sent to the API:
+   *
+   * GET /client/attendance/approval?date=2026-09-01
+   */
+  const selectedDateValue = selectedDate
+    ? formatDateForApi(selectedDate)
+    : "";
 
-  const pendingCount = records.filter(
+  /*
+   * Records for the selected date only.
+   *
+   * Everything below this point works only with this date's records.
+   */
+  const dateRecords = useMemo(() => {
+    if (!selectedDateValue) {
+      return [];
+    }
+
+    return records.filter((record) => record.date === selectedDateValue);
+  }, [records, selectedDateValue]);
+
+  /*
+   * Locations should also come only from the selected date.
+   */
+  const locations = useMemo(() => {
+    return [...new Set(dateRecords.map((record) => record.location))];
+  }, [dateRecords]);
+
+  /*
+   * Summary counts are based only on the selected date.
+   */
+  const pendingCount = dateRecords.filter(
     (record) => record.status === "Pending Approval"
   ).length;
 
-  const approvedCount = records.filter(
+  const approvedCount = dateRecords.filter(
     (record) => record.status === "Approved"
   ).length;
 
-  const rejectedCount = records.filter(
+  const rejectedCount = dateRecords.filter(
     (record) => record.status === "Rejected"
   ).length;
 
-  const totalCount = records.length;
+  const totalCount = dateRecords.length;
 
+  /*
+   * Apply search, status and location filters
+   * after filtering by selected date.
+   */
   const filteredRecords = useMemo(() => {
-    return records.filter((record) => {
-      const search = searchTerm.toLowerCase();
+    return dateRecords.filter((record) => {
+      const search = searchTerm.toLowerCase().trim();
 
       const matchesSearch =
         record.employee.toLowerCase().includes(search) ||
@@ -113,26 +151,38 @@ function ClientApproval() {
 
       return matchesSearch && matchesStatus && matchesLocation;
     });
-  }, [records, searchTerm, statusFilter, locationFilter]);
+  }, [
+    dateRecords,
+    searchTerm,
+    statusFilter,
+    locationFilter,
+  ]);
 
-  const handleApprove = (id) => {
-    setRecords((current) =>
-      current.map((record) =>
-        record.id === id
-          ? { ...record, status: "Approved" }
-          : record
-      )
-    );
-  };
+  /*
+   * Change selected date.
+   *
+   * The date input gives YYYY-MM-DD.
+   *
+   * We construct the Date using local date parts to avoid
+   * timezone-related date shifting.
+   */
+  const handleDateChange = (event) => {
+    const value = event.target.value;
 
-  const handleReject = (id) => {
-    setRecords((current) =>
-      current.map((record) =>
-        record.id === id
-          ? { ...record, status: "Rejected" }
-          : record
-      )
-    );
+    if (!value) {
+      return;
+    }
+
+    const [year, month, day] = value.split("-").map(Number);
+
+    const newDate = new Date(year, month - 1, day);
+
+    onDateChange(newDate);
+
+    // Reset other filters when date changes.
+    setSearchTerm("");
+    setStatusFilter("All");
+    setLocationFilter("All");
   };
 
   const getStatusStyle = (status) => {
@@ -151,6 +201,44 @@ function ClientApproval() {
     }
   };
 
+  const formatDisplayDate = (date) => {
+    if (!date) {
+      return "";
+    }
+
+    return date.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const handleApprove = (id) => {
+    setRecords((current) =>
+      current.map((record) =>
+        record.id === id
+          ? {
+              ...record,
+              status: "Approved",
+            }
+          : record
+      )
+    );
+  };
+
+  const handleReject = (id) => {
+    setRecords((current) =>
+      current.map((record) =>
+        record.id === id
+          ? {
+              ...record,
+              status: "Rejected",
+            }
+          : record
+      )
+    );
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -160,13 +248,48 @@ function ClientApproval() {
           description="Review verified attendance records and approve them."
         />
 
+        {/* Date Selection */}
+        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <CalendarDays
+                  size={18}
+                  className="text-[#C51F32]"
+                />
+
+                <p className="text-sm font-medium text-[#111111]">
+                  Attendance Date
+                </p>
+              </div>
+
+              <p className="mt-1 text-xs text-gray-500">
+                Showing approval records for{" "}
+                <span className="font-medium text-gray-700">
+                  {formatDisplayDate(selectedDate)}
+                </span>
+              </p>
+            </div>
+
+            <input
+              type="date"
+              value={selectedDateValue}
+              max={formatDateForApi(new Date())}
+              onChange={handleDateChange}
+              className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 outline-none transition focus:border-[#C51F32] focus:ring-2 focus:ring-[#C51F32]/10"
+            />
+          </div>
+        </div>
+
         {/* Summary Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {/* Total */}
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-500">Total Records</p>
+                <p className="text-sm text-gray-500">
+                  Total Records
+                </p>
 
                 <h2 className="mt-2 text-2xl font-semibold text-[#111111]">
                   {totalCount}
@@ -187,7 +310,9 @@ function ClientApproval() {
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-500">Pending Approval</p>
+                <p className="text-sm text-gray-500">
+                  Pending Approval
+                </p>
 
                 <h2 className="mt-2 text-2xl font-semibold text-[#111111]">
                   {pendingCount}
@@ -208,7 +333,9 @@ function ClientApproval() {
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-500">Approved</p>
+                <p className="text-sm text-gray-500">
+                  Approved
+                </p>
 
                 <h2 className="mt-2 text-2xl font-semibold text-[#111111]">
                   {approvedCount}
@@ -229,7 +356,9 @@ function ClientApproval() {
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-500">Rejected</p>
+                <p className="text-sm text-gray-500">
+                  Rejected
+                </p>
 
                 <h2 className="mt-2 text-2xl font-semibold text-[#111111]">
                   {rejectedCount}
@@ -268,7 +397,10 @@ function ClientApproval() {
 
             {/* Status */}
             <div className="flex items-center gap-2">
-              <Filter size={17} className="text-gray-400" />
+              <Filter
+                size={17}
+                className="text-gray-400"
+              />
 
               <select
                 value={statusFilter}
@@ -276,7 +408,9 @@ function ClientApproval() {
                 className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 outline-none focus:border-[#C51F32]"
               >
                 <option value="All">All Status</option>
-                <option value="Pending Approval">Pending Approval</option>
+                <option value="Pending Approval">
+                  Pending Approval
+                </option>
                 <option value="Approved">Approved</option>
                 <option value="Rejected">Rejected</option>
               </select>
@@ -285,7 +419,9 @@ function ClientApproval() {
             {/* Location */}
             <select
               value={locationFilter}
-              onChange={(e) => setLocationFilter(e.target.value)}
+              onChange={(e) =>
+                setLocationFilter(e.target.value)
+              }
               className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 outline-none focus:border-[#C51F32]"
             >
               <option value="All">All Locations</option>
@@ -364,7 +500,11 @@ function ClientApproval() {
 
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <MapPin size={15} className="text-gray-400" />
+                        <MapPin
+                          size={15}
+                          className="text-gray-400"
+                        />
+
                         {record.location}
                       </div>
                     </td>
@@ -396,7 +536,9 @@ function ClientApproval() {
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() => handleApprove(record.id)}
+                            onClick={() =>
+                              handleApprove(record.id)
+                            }
                             className="inline-flex items-center gap-1.5 rounded-lg bg-[#C51F32] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#a91829]"
                           >
                             <Check size={15} />
@@ -405,7 +547,9 @@ function ClientApproval() {
 
                           <button
                             type="button"
-                            onClick={() => handleReject(record.id)}
+                            onClick={() =>
+                              handleReject(record.id)
+                            }
                             className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                           >
                             <X size={15} />
@@ -454,23 +598,33 @@ function ClientApproval() {
 
                 <div className="mt-4 space-y-2">
                   <p className="flex items-center gap-2 text-sm text-gray-600">
-                    <MapPin size={15} className="text-gray-400" />
+                    <MapPin
+                      size={15}
+                      className="text-gray-400"
+                    />
+
                     {record.location}
                   </p>
 
                   <p className="text-sm text-gray-600">
-                    <span className="text-gray-400">Date:</span>{" "}
+                    <span className="text-gray-400">
+                      Date:
+                    </span>{" "}
                     {record.date}
                   </p>
 
                   <div className="grid grid-cols-2 gap-3">
                     <p className="text-sm text-gray-600">
-                      <span className="text-gray-400">Check In:</span>{" "}
+                      <span className="text-gray-400">
+                        Check In:
+                      </span>{" "}
                       {record.checkIn}
                     </p>
 
                     <p className="text-sm text-gray-600">
-                      <span className="text-gray-400">Check Out:</span>{" "}
+                      <span className="text-gray-400">
+                        Check Out:
+                      </span>{" "}
                       {record.checkOut}
                     </p>
                   </div>
@@ -480,7 +634,9 @@ function ClientApproval() {
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => handleApprove(record.id)}
+                      onClick={() =>
+                        handleApprove(record.id)
+                      }
                       className="flex items-center justify-center gap-2 rounded-lg bg-[#C51F32] px-3 py-2.5 text-sm font-medium text-white transition hover:bg-[#a91829]"
                     >
                       <Check size={16} />
@@ -489,7 +645,9 @@ function ClientApproval() {
 
                     <button
                       type="button"
-                      onClick={() => handleReject(record.id)}
+                      onClick={() =>
+                        handleReject(record.id)
+                      }
                       className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                     >
                       <X size={16} />
@@ -521,7 +679,8 @@ function ClientApproval() {
               </h3>
 
               <p className="mt-1 text-sm text-gray-500">
-                Try changing your search or filter criteria.
+                There are no approval records for{" "}
+                {formatDisplayDate(selectedDate)}.
               </p>
             </div>
           )}
@@ -532,4 +691,3 @@ function ClientApproval() {
 }
 
 export default ClientApproval;
-
