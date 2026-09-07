@@ -17,7 +17,7 @@ function RealTimeAttendanceDetail({ employee, onClose }) {
   const isOutsideGeofence = employee.gps === "Outside Geofence";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-4">
 
       {/* Modal */}
       <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">

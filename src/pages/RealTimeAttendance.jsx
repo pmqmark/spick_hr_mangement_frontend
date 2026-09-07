@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import PageHeader from "../components/layout/PageHeader";
 import RealTimeAttendanceComponent from "../components/Attendance/RealTimeAttendance";
 import LiveAttendanceMap from "../components/Attendance/LiveAttendanceMap";
 
 function RealTimeAttendance() {
+  
+
   return (
     <DashboardLayout>
       <PageHeader
@@ -15,8 +17,6 @@ function RealTimeAttendance() {
       <div className="mt-6">
         <RealTimeAttendanceComponent />
       </div>
-
-      <LiveAttendanceMap/>
     </DashboardLayout>
   );
 }

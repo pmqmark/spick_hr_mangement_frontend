@@ -1,7 +1,18 @@
 import { useMemo, useState } from "react";
-import { Users, Wallet, CheckCircle2,AlertCircle,IndianRupee,Search,CalendarDays,ArrowRight,} from "lucide-react";
+import {
+  Users,
+  Wallet,
+  CheckCircle2,
+  AlertCircle,
+  IndianRupee,
+  Search,
+  CalendarDays,
+  ArrowRight,
+  Eye,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../layout/PageHeader";
+import Payslip from "./Payslip";
 
 const initialPayroll = [
   {
@@ -105,28 +116,29 @@ function PayrollDashboard() {
   const [payrollData] = useState(initialPayroll);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
 
   const processedCount = payrollData.filter(
-    (employee) => employee.status === "Processed"
+    (employee) => employee.status === "Processed",
   ).length;
 
   const pendingCount = payrollData.filter(
-    (employee) => employee.status === "Pending"
+    (employee) => employee.status === "Pending",
   ).length;
 
   const totalGross = payrollData.reduce(
     (total, employee) => total + employee.grossSalary,
-    0
+    0,
   );
 
   const totalNet = payrollData.reduce(
     (total, employee) => total + employee.netSalary,
-    0
+    0,
   );
 
   const totalDeductions = payrollData.reduce(
     (total, employee) => total + employee.deductions,
-    0
+    0,
   );
 
   const filteredPayroll = useMemo(() => {
@@ -150,9 +162,7 @@ function PayrollDashboard() {
       <PageHeader title="Payroll Dashboard" />
       <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-[#111111]">
-            Payroll Period
-          </p>
+          <p className="text-sm font-semibold text-[#111111]">Payroll Period</p>
 
           <p className="mt-1 text-xs text-gray-500">
             Review and manage employee payroll for the selected period
@@ -317,10 +327,7 @@ function PayrollDashboard() {
 
             <tbody className="divide-y divide-gray-100">
               {filteredPayroll.map((employee) => (
-                <tr
-                  key={employee.id}
-                  className="transition hover:bg-[#FDF1F3]"
-                >
+                <tr key={employee.id} className="transition hover:bg-[#FDF1F3]">
                   <td className="px-5 py-4">
                     <p className="text-sm font-medium text-[#111111]">
                       {employee.employee}
@@ -370,13 +377,11 @@ function PayrollDashboard() {
                   <td className="px-5 py-4">
                     <button
                       type="button"
-                      onClick={() =>
-                        navigate(`/payroll/processing/${employee.id}`)
-                      }
+                      onClick={() => setSelectedEmployee(employee)}
                       className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-[#C51F32] transition hover:bg-[#FDF1F3]"
                     >
                       View
-                      <ArrowRight size={14} />
+                      <Eye size={14} />
                     </button>
                   </td>
                 </tr>
@@ -402,6 +407,20 @@ function PayrollDashboard() {
           </p>
         </div>
       </div>
+      {selectedEmployee && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4">
+          <div className="flex min-h-full items-center justify-center">
+            <div className="w-full max-w-5xl">
+              <Payslip
+                employee={selectedEmployee}
+                payrollMonth="August 2026"
+                onPrint={() => window.print()}
+                onClose={() => setSelectedEmployee(null)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -418,9 +437,7 @@ function PayrollStat({
         <div className="min-w-0">
           <p className="text-sm font-medium text-gray-500">{label}</p>
 
-          <h2
-            className={`mt-2 truncate text-2xl font-bold ${valueClass}`}
-          >
+          <h2 className={`mt-2 truncate text-2xl font-bold ${valueClass}`}>
             {value}
           </h2>
         </div>
@@ -437,12 +454,7 @@ function PayrollStat({
    Quick Action
 ========================= */
 
-function QuickAction({
-  title,
-  description,
-  icon: Icon,
-  onClick,
-}) {
+function QuickAction({ title, description, icon: Icon, onClick }) {
   return (
     <button
       type="button"
@@ -455,13 +467,9 @@ function QuickAction({
         </div>
 
         <div>
-          <p className="text-sm font-semibold text-[#111111]">
-            {title}
-          </p>
+          <p className="text-sm font-semibold text-[#111111]">{title}</p>
 
-          <p className="mt-1 text-xs text-gray-500">
-            {description}
-          </p>
+          <p className="mt-1 text-xs text-gray-500">{description}</p>
         </div>
       </div>
 

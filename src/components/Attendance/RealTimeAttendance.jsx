@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import L from "leaflet";
 import {
   Search,
   MapPin,
@@ -12,6 +13,8 @@ import {
   CalendarOff,
 } from "lucide-react";
 import RealTimeAttendanceDetail from "./RealTimeAttendanceDetail";
+import LiveAttendanceMap from "./LiveAttendanceMap";
+
 
 const initialEmployees = [
   {
@@ -20,8 +23,8 @@ const initialEmployees = [
     employeeCode: "KOC-SEC-26-001",
     branch: "Kochi",
     location: "Lulu Mall",
-    latitude: 10.0278,
-    longitude: 76.3089,
+    latitude: 10.0255,
+    longitude: 76.3078,
     checkIn: "08:42 AM",
     status: "Present",
   },
@@ -32,7 +35,7 @@ const initialEmployees = [
     branch: "Kochi",
     location: "Marine Drive",
     latitude: 9.9819,
-    longitude: 76.2760,
+    longitude: 76.276,
     checkIn: "08:55 AM",
     status: "Present",
   },
@@ -43,7 +46,7 @@ const initialEmployees = [
     branch: "Ernakulam",
     location: "MG Road",
     latitude: 9.9693,
-    longitude: 76.2900,
+    longitude: 76.29,
     checkIn: "09:18 AM",
     status: "Late",
   },
@@ -75,7 +78,7 @@ const initialEmployees = [
     employeeCode: "KOC-SEC-26-006",
     branch: "Kochi",
     location: "Vyttila",
-    latitude: 9.9680,
+    latitude: 9.968,
     longitude: 76.3185,
     checkIn: "08:47 AM",
     status: "Half Day",
@@ -211,6 +214,93 @@ const getGpsInfo = (employee) => {
         : "Outside Geofence",
     distance,
   };
+};
+
+const createEmployeeIcon = (status) => {
+  const statusColors = {
+    Present: "#22c55e",
+    Late: "#f97316",
+    Absent: "#ef4444",
+    "Half Day": "#eab308",
+    "Weekly Off": "#6b7280",
+  };
+
+  const color = statusColors[status] || "#C51F32";
+
+  return L.divIcon({
+    className: "employee-marker",
+    html: `
+      <div
+        style="
+          width: 38px;
+          height: 38px;
+          border-radius: 50%;
+          background: ${color};
+          border: 3px solid white;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        "
+      >
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <circle
+            cx="12"
+            cy="7"
+            r="4"
+            fill="white"
+          />
+          <path
+            d="M4 21C4 16.58 7.58 13 12 13C16.42 13 20 16.58 20 21"
+            fill="white"
+          />
+        </svg>
+      </div>
+    `,
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+    popupAnchor: [0, -19],
+  });
+};
+
+const createWorkLocationIcon = () => {
+  return L.divIcon({
+    className: "work-location-marker",
+    html: `
+      <div
+        style="
+          width: 36px;
+          height: 36px;
+          border-radius: 50% 50% 50% 0;
+          background: #C51F32;
+          border: 3px solid white;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+          transform: rotate(-45deg);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        "
+      >
+        <div
+          style="
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: white;
+          "
+        ></div>
+      </div>
+    `,
+    iconSize: [36, 36],
+    iconAnchor: [18, 36],
+    popupAnchor: [0, -36],
+  });
 };
 function RealTimeAttendance() {
   const [employees, setEmployees] = useState(initialEmployees);
@@ -559,6 +649,21 @@ function RealTimeAttendance() {
           </p>
         </div>
       </div>
+      <LiveAttendanceMap
+  employees={employees}
+  employeesWithLocation={employees.filter(
+    (employee) =>
+      employee.latitude != null &&
+      employee.longitude != null
+  )}
+  workLocations={workLocations}
+  statusFilter={statusFilter}
+  setStatusFilter={setStatusFilter}
+  selectedEmployee={selectedEmployee}
+  setSelectedEmployee={setSelectedEmployee}
+  createWorkLocationIcon={createWorkLocationIcon}
+  createEmployeeIcon={createEmployeeIcon}
+/>
 
       {/* ================= EMPLOYEE DETAIL ================= */}
       {selectedEmployee && (

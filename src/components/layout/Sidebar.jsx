@@ -633,179 +633,6 @@ function Sidebar({ isOpen, onClose }) {
           </RoleComponent>
 
           {/* =================================================
-              UNIFORM & STOCK MANAGEMENT
-              SUPER ADMIN / STORE MANAGER
-          ================================================= */}
-
-          <RoleComponent
-            allowedRoles={[
-              ROLES.SUPER_ADMIN,
-              ROLES.STORE_MANAGER,
-            ]}
-          >
-            <button
-              type="button"
-              onClick={() =>
-                setUniformStockOpen(!uniformStockOpen)
-              }
-              className={`
-                mt-2 mb-1 flex w-full items-center justify-between
-                rounded-lg px-4 py-3
-                text-left text-sm font-medium
-                transition
-                ${
-                  uniformStockActive
-                    ? "bg-[#C51F32] text-white shadow-sm"
-                    : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                }
-              `}
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
-
-                <Package
-                  size={19}
-                  className="shrink-0"
-                />
-
-                <span className="flex-1 text-left">
-                  Uniform & Stock Management
-                </span>
-
-              </div>
-
-              <ChevronDown
-                size={17}
-                className={`ml-2 shrink-0 transition-transform duration-200 ${
-                  uniformStockOpen
-                    ? "rotate-180"
-                    : ""
-                }`}
-              />
-            </button>
-
-            {/* UNIFORM SUB MENU */}
-
-            <div
-              className={`
-                overflow-hidden transition-all duration-200
-                ${
-                  uniformStockOpen
-                    ? "max-h-72 opacity-100"
-                    : "max-h-0 opacity-0"
-                }
-              `}
-            >
-              <div className="ml-5 border-l border-gray-200 pl-3">
-
-                <NavLink
-                  to="/uniform-stock"
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `
-                      mb-1 flex items-center gap-2
-                      rounded-lg px-3 py-2.5
-                      text-left text-sm transition
-                      ${
-                        isActive
-                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                      }
-                    `
-                  }
-                >
-                  <Package
-                    size={16}
-                    className="shrink-0"
-                  />
-
-                  <span className="flex-1 text-left">
-                    Stock Management
-                  </span>
-                </NavLink>
-
-                <NavLink
-                  to="/uniform-stock/issue"
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `
-                      mb-1 flex items-center gap-2
-                      rounded-lg px-3 py-2.5
-                      text-left text-sm transition
-                      ${
-                        isActive
-                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                      }
-                    `
-                  }
-                >
-                  <PackagePlus
-                    size={16}
-                    className="shrink-0"
-                  />
-
-                  <span className="flex-1 text-left">
-                    Uniform Issue
-                  </span>
-                </NavLink>
-
-                <NavLink
-                  to="/uniform-stock/return"
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `
-                      mb-1 flex items-center gap-2
-                      rounded-lg px-3 py-2.5
-                      text-left text-sm transition
-                      ${
-                        isActive
-                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                      }
-                    `
-                  }
-                >
-                  <RotateCcw
-                    size={16}
-                    className="shrink-0"
-                  />
-
-                  <span className="flex-1 text-left">
-                    Uniform Return
-                  </span>
-                </NavLink>
-
-                <NavLink
-                  to="/uniform-stock/recovery"
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `
-                      flex items-center gap-2
-                      rounded-lg px-3 py-2.5
-                      text-left text-sm transition
-                      ${
-                        isActive
-                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
-                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
-                      }
-                    `
-                  }
-                >
-                  <Receipt
-                    size={16}
-                    className="shrink-0"
-                  />
-
-                  <span className="flex-1 text-left">
-                    Uniform Recovery
-                  </span>
-                </NavLink>
-
-              </div>
-            </div>
-          </RoleComponent>
-
-          {/* =================================================
               PAYROLL
               SUPER ADMIN / PAYROLL EXECUTIVE
           ================================================= */}
@@ -974,6 +801,179 @@ function Sidebar({ isOpen, onClose }) {
                   </span>
                 </NavLink>
 
+
+              </div>
+            </div>
+          </RoleComponent>
+
+          {/* =================================================
+              UNIFORM & STOCK MANAGEMENT
+              SUPER ADMIN / STORE MANAGER
+          ================================================= */}
+
+          <RoleComponent
+            allowedRoles={[
+              ROLES.SUPER_ADMIN,
+              ROLES.STORE_MANAGER,
+            ]}
+          >
+            <button
+              type="button"
+              onClick={() =>
+                setUniformStockOpen(!uniformStockOpen)
+              }
+              className={`
+                mt-2 mb-1 flex w-full items-center justify-between
+                rounded-lg px-4 py-3
+                text-left text-sm font-medium
+                transition
+                ${
+                  uniformStockActive
+                    ? "bg-[#C51F32] text-white shadow-sm"
+                    : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                }
+              `}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+
+                <Package
+                  size={19}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1 text-left">
+                  Uniform & Stock Management
+                </span>
+
+              </div>
+
+              <ChevronDown
+                size={17}
+                className={`ml-2 shrink-0 transition-transform duration-200 ${
+                  uniformStockOpen
+                    ? "rotate-180"
+                    : ""
+                }`}
+              />
+            </button>
+
+            {/* UNIFORM SUB MENU */}
+
+            <div
+              className={`
+                overflow-hidden transition-all duration-200
+                ${
+                  uniformStockOpen
+                    ? "max-h-72 opacity-100"
+                    : "max-h-0 opacity-0"
+                }
+              `}
+            >
+              <div className="ml-5 border-l border-gray-200 pl-3">
+
+                <NavLink
+                  to="/uniform-stock"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <Package
+                    size={16}
+                    className="shrink-0"
+                  />
+
+                  <span className="flex-1 text-left">
+                    Stock Management
+                  </span>
+                </NavLink>
+
+                <NavLink
+                  to="/uniform-stock/issue"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <PackagePlus
+                    size={16}
+                    className="shrink-0"
+                  />
+
+                  <span className="flex-1 text-left">
+                    Uniform Issue
+                  </span>
+                </NavLink>
+
+                <NavLink
+                  to="/uniform-stock/return"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      mb-1 flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <RotateCcw
+                    size={16}
+                    className="shrink-0"
+                  />
+
+                  <span className="flex-1 text-left">
+                    Uniform Return
+                  </span>
+                </NavLink>
+
+                <NavLink
+                  to="/uniform-stock/recovery"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `
+                      flex items-center gap-2
+                      rounded-lg px-3 py-2.5
+                      text-left text-sm transition
+                      ${
+                        isActive
+                          ? "bg-[#FDF1F3] font-medium text-[#C51F32]"
+                          : "text-gray-500 hover:bg-gray-100 hover:text-[#111111]"
+                      }
+                    `
+                  }
+                >
+                  <Receipt
+                    size={16}
+                    className="shrink-0"
+                  />
+
+                  <span className="flex-1 text-left">
+                    Uniform Recovery
+                  </span>
+                </NavLink>
 
               </div>
             </div>
